@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+  <HwTheme>
+        <title>Info Active</title>
+        <title-cn>IA19E</title-cn>
+        <author>Croma Company</author>
+        <designer>Croma Company</designer>
+        <screen>HWHD07</screen>
+        <version>2.1.3</version>
+        <font>Default</font>
+        <font-cn>默认</font-cn>
+        <briefinfo>{"zh_CN":"Info Active 是一个数字表盘，包含您白天所需的所有信息。 右侧上方是时间，左侧秒数下方是日期。 中心部分由与所采取的步数、心率和剩余电量相关的数据组成。 下部丰富了与天气和温度有关的信息。","en_US":"Info Active is a digital watch face that contains all the information you need during the day. In the upper part on the right there is the time while on the left under the seconds there is the date. The central part is made up of data relating to steps taken, heart rate and remaining battery. The lower part is enriched by information relating to weather and temperature."}</briefinfo>     
+  </HwTheme>

@@ -1,0 +1,10 @@
+# Vendored LiteOS source tree (~248 MB). Ruled out as a dead end:
+# 0 hits on HWHD07 / the image magics / the field-id table, all `23456789`
+# hits coincidental. See workdir/WHAT_HAVE_I_DONE_REVERSE_ENGINERING.md §4.4.
+/LiteOS/
+
+# Sample-face corpus (~6 MB of .hwt binaries); inputs and fixtures, never source.
+/watchfaces/
+
+# Has its own git repository (the Python watchface-maker port).
+/workdir/
