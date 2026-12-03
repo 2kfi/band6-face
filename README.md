@@ -9,10 +9,22 @@ RLE image blob). The image codec and container are **proved byte-exact**; sidelo
 
 | Path | What it is |
 |---|---|
-| `REVERSED_ENGINEERED.md` → in `workdir/` | **Start here.** The complete format record: bytes, schema, hardware readings, what was refuted, what is open. |
+| `app/` | **faceforge** — the current app. Node 26, zero-dependency `.hwt` reverse-engineering workbench + template rebuilder, CLI + web UI. See `app/README.md`. |
+| `docs/REVERSED_ENGINEERED.md` | **Start here.** The complete format record: bytes, schema, hardware readings, what was refuted, what is open. |
+| `docs/SCENEGRAPH.md` | Field-by-field scene-graph spec, verification tags [P]/[I]/[U]. |
+| `docs/WHAT_HAVE_I_DONE_REVERSE_ENGINERING.md` | The reverse-engineering narrative; §4.4 documents the debunked LiteOS lead. |
+| `docs/PLAN-python-port.md` | Historical plan of the removed Python port. |
 | `how_to_redo_it_you_next_AI.md` | Handoff for the original PowerShell/Node build pipeline. |
 | `how_did_i_do_it.md` / `did_use.md` | How the first face was cracked, and the full tool inventory. |
-| `tools/` | Self-contained Node/PowerShell pipeline that built `beloved-IA19E-FULL.hwt`. |
-| `workdir/` | The Python rewrite (`hwt/` format library + `maker/` + web UI), **separate git repo**. 573 passing tests; byte-identity gates run every invocation. |
-| `workdir/watchfaces/` (repo-relative) | The 25-face corpus; every byte-identity claim is against these. |
+| `tools/` | Self-contained original Node/PowerShell pipeline that built `beloved-IA19E-FULL.hwt`. |
+| `app/test/fixtures/` | The 4 reference `.hwt` samples used for byte-identity tests. |
+| `watchfaces/` | The 25-face corpus; every byte-identity claim is against these. (git-ignored) |
 | `LiteOS/` | Vendored OS source, 248 MB, **debunked** as a lead — kept only as an exhibit. Updated only where the docs say so; never re-derive the format. |
+
+## The old Python app
+
+The earlier Python rewrite (`workdir/`, package `band6-face`, `hwt/` + `maker/` + web UI, separate git repo) was **removed**. Its reverse-engineering record was preserved under `docs/`, and its 4 reference samples under `app/test/fixtures/`. The new `app/` replaces it.
+
+## Reverse engineering
+
+Format claims are tagged **[P]** proved / **[I]** inferred / **[U]** unknown in `docs/`. Byte-identity is *measured*, not assumed. Run `node app/bin/faceforge.mjs survey watchfaces` to re-measure across the corpus.
