@@ -1,0 +1,14 @@
+{
+  "name": "faceforge",
+  "version": "1.0.0",
+  "description": "HUAWEI Band 6 .hwt reverse-engineering workbench: inspect, render, verify byte-identity, rebuild.",
+  "type": "module",
+  "bin": { "faceforge": "bin/faceforge.mjs" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/",
+    "start": "node bin/faceforge.mjs serve"
+  },
+  "license": "MIT",
+  "private": true
+}
