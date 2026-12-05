@@ -218,6 +218,7 @@ def _widget_node(spec, ids):
 
 def scene_bytes(spec, ids):
     nodes = []
+    slot_index = 0
     for group in _get(spec, "groups"):
         body = [_v(1, int(_get(group, "id"))), _v(2, int(group.get("f2", 0)))]
         if "f3" in group:
@@ -226,10 +227,16 @@ def scene_bytes(spec, ids):
             body.append(_s(4, _image_ref(group["background"], ids)))
         elif "f4" in group:
             body.append(_s(4, str(group["f4"])))
-        for i, slot in enumerate(group.get("slots", [])):
-            body.append(_msg(5, _slot_body(slot, ids, i)))
+        for slot in group.get("slots", []):
+            body.append(_msg(5, _slot_body(slot, ids, int(slot.get("index", slot_index)))))
+            slot_index += 1
         for widget in group.get("widgets", []):
-            body.append(_widget_node(widget, ids))
+            # A preserved widget is re-emitted from its raw body, never re-parsed.
+            body.append(Node(8, 2, bytes(widget["raw"])) if "raw" in widget
+                        else _widget_node(widget, ids))
+        for extra in group.get("extras", []):
+            body.append(Node(int(extra["field"]), 2, bytes(extra["body"])))
+        body.sort(key=lambda node: node.field)
         nodes.append(_msg(1, body))
     nodes.append(_s(2, str(_get(spec, "title"))))
     nodes.append(_s(3, str(_get(spec, "theme"))))
@@ -239,7 +246,10 @@ def scene_bytes(spec, ids):
 # ---- images ----------------------------------------------------------------
 
 def _load_image(spec, base_dir):
-    if "pixels" in spec:
+    if "rgba" in spec:
+        width, height = int(_get(spec, "width")), int(_get(spec, "height"))
+        pixels = bytes(spec["rgba"])
+    elif "pixels" in spec:
         width, height = int(_get(spec, "width")), int(_get(spec, "height"))
         pixels = bytes(spec["pixels"])
     else:
@@ -268,7 +278,8 @@ def _check_extent(spec, images_by_id, ids):
 
     for group in _get(spec, "groups"):
         for slot in list(group.get("slots", [])) + [
-            child for widget in group.get("widgets", []) for child in widget.get("children", [])
+            child for widget in group.get("widgets", [])
+            if "raw" not in widget for child in widget.get("children", [])
         ]:
             form = int(slot.get("form"))
             if form == 1:
@@ -318,8 +329,8 @@ def _description_xml(spec):
     return xml.encode("utf-8")
 
 
-def build(spec, base_dir="."):
-    """Return the bytes of a complete .hwt generated from ``spec``."""
+def build_container(spec, base_dir="."):
+    """Return the assembled inner container (scene + images), no ZIP."""
     if not isinstance(spec, dict):
         raise AuthorError("spec must be an object")
     images = [_load_image(item, base_dir) for item in spec.get("images", [])]
@@ -327,7 +338,8 @@ def build(spec, base_dir="."):
     scene = scene_bytes(spec, ids)
 
     encoded = [image_mod.encode(image) for image in images]
-    _check_extent(spec, dict(zip(ids, images)), ids)
+    if not spec.get("allow_overflow"):
+        _check_extent(spec, dict(zip(ids, images)), ids)
 
     entries = []
     blob = b""
@@ -347,16 +359,29 @@ def build(spec, base_dir="."):
         entries.append({"offset": len(blob), "size": len(data), "thumbnail": False})
         blob += data
 
-    container = {
+    return {
         "magic": container_mod.MAGIC, "pad": 0, "sceneRaw": scene,
         "entries": entries, "blob": blob,
     }
+
+
+def build(spec, base_dir="."):
+    """Return the bytes of a complete .hwt generated from ``spec``."""
+    if not isinstance(spec, dict):
+        raise AuthorError("spec must be an object")
+    container = build_container(spec, base_dir)
     members = [{"name": "com.huawei.watchface",
                 "data": container_mod.serialize(container), "method": 8}]
     members.append({"name": "description.xml", "data": _description_xml(spec), "method": 8})
     previews = spec.get("previews") or {}
     for key, name in (("cover", "preview/cover.jpg"), ("icon_small", "preview/icon_small.jpg")):
-        if key in previews:
-            with open(os.path.join(base_dir, previews[key]), "rb") as handle:
-                members.append({"name": name, "data": handle.read(), "method": 8})
+        if key not in previews:
+            continue
+        value = previews[key]
+        if isinstance(value, dict):
+            data = value.get("data") or b""
+        else:
+            with open(os.path.join(base_dir, value), "rb") as handle:
+                data = handle.read()
+        members.append({"name": name, "data": data, "method": 8})
     return zipmod.write(members)

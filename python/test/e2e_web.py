@@ -1,4 +1,4 @@
-"""Headless Playwright check of the Python web workbench.
+"""Headless Playwright check of the faceforge editor.
 
 Run from the repo root, with the server already running:
 
@@ -24,6 +24,10 @@ HERE = Path(__file__).resolve().parent
 PYTHON_DIR = HERE.parent
 FIXTURES = HERE.parent.parent / "app" / "test" / "fixtures"
 SHOTS = PYTHON_DIR / "screenshots"
+TMP = Path("/tmp/opencode")
+
+sys.path.insert(0, str(PYTHON_DIR))
+from faceforge import face, png  # noqa: E402
 
 
 def wait_for_server(url, timeout=25):
@@ -37,11 +41,40 @@ def wait_for_server(url, timeout=25):
     raise RuntimeError(f"server at {url} did not start")
 
 
-def shot(page, name, errors):
+def shot(page, name):
     path = SHOTS / name
     page.screenshot(path=str(path), full_page=True)
     print(f"  screenshot {path.relative_to(PYTHON_DIR.parent)}")
     return path
+
+
+def is_save(response):
+    return response.url.endswith("/api/save") and response.request.method == "POST"
+
+
+def open_sample(page, name):
+    page.wait_for_function("document.querySelectorAll('#samples option').length > 1")
+    with page.expect_response(lambda r: r.url.endswith("/api/open") and r.request.method == "POST"):
+        page.select_option("#samples", name)
+    page.locator("#workspace").wait_for(state="visible")
+    page.wait_for_function("document.querySelector('#render').src.length > 1000")
+
+
+def value(page, path):
+    return float(page.locator(f'#props input[data-path="{path}"]').input_value())
+
+
+def drag_selected(page, dx, dy):
+    stage = page.locator("#stage").bounding_box()
+    element = page.locator(".el.sel").bounding_box()
+    x = element["x"] + element["width"] / 2
+    y = element["y"] + element["height"] / 2
+    with page.expect_response(is_save):
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x + dx / 194 * stage["width"], y + dy / 368 * stage["height"], steps=8)
+        page.mouse.up()
+    page.wait_for_timeout(120)
 
 
 def main():
@@ -50,6 +83,7 @@ def main():
     parser.add_argument("--serve", action="store_true", help="start the Python server for this run")
     args = parser.parse_args()
     SHOTS.mkdir(parents=True, exist_ok=True)
+    TMP.mkdir(parents=True, exist_ok=True)
 
     server = None
     if args.serve:
@@ -71,6 +105,10 @@ def main():
 def run(url):
     console_errors = []
     page_errors = []
+    dot_png = TMP / "e2e-dot.png"
+    dot_png.write_bytes(png.encode(6, 6, bytes((255, 32, 32, 255)) * 36))
+    export_path = TMP / "e2e-editor.hwt"
+
     with sync_playwright() as pw:
         browser = pw.chromium.launch(headless=True, channel="chromium")
         context = browser.new_context(viewport={"width": 1440, "height": 1000})
@@ -80,92 +118,98 @@ def run(url):
 
         print("1. empty state")
         page.goto(url, wait_until="networkidle")
-        assert page.locator("#empty h1").inner_text().startswith("Look inside a watch face.")
+        assert page.locator("#empty h1").inner_text().startswith("Build it, drag it")
         assert page.locator("#workspace").is_hidden()
-        shot(page, "01-empty.png", console_errors)
+        shot(page, "01-empty.png")
 
-        print("2. load a bundled sample")
-        page.wait_for_function("document.querySelectorAll('#samples option').length > 1")
-        samples = page.locator("#samples option").all_inner_texts()
-        print("   samples:", ", ".join(s for s in samples if s))
-        with page.expect_response(lambda r: r.url.endswith("/api/analyze") and r.request.method == "POST"):
-            page.select_option("#samples", "beloved-IA19E-FULL.hwt")
-        page.locator("#workspace").wait_for(state="visible")
-        page.wait_for_function("document.querySelector('#preview').src.length > 1000")
-        assert page.locator("#face-name").inner_text() == "Info Active"
-        chips = page.locator("#chips .chip").all_inner_texts()
-        print("   chips:", " | ".join(chips))
-        assert any("payload byte-exact" in c for c in chips)
-        assert any("screen · HWHD07" in c for c in chips)
-        assert page.locator("#preview-meta").inner_text() == "194×368"
-        assert page.locator("#images .thumb").count() >= 90
-        assert page.locator("#header tr").count() >= 6
-        assert page.locator("#groups tr").count() >= 2
-        assert page.locator("#fields tr").count() >= 4
-        shot(page, "02-overview.png", console_errors)
-
-        print("3. 3x preview")
-        page.click('[data-scale="3"]')
-        assert page.locator("#preview-meta").inner_text() == "582×1104"
-        assert page.locator('[data-scale="3"]').get_attribute("aria-pressed") == "true"
-        page.wait_for_timeout(150)
-        shot(page, "03-preview-3x.png", console_errors)
-
-        print("4. images tab")
-        page.click("#tab-images")
-        assert page.locator("#tab-images").get_attribute("aria-selected") == "true"
-        assert page.locator("#panel-images").is_visible()
-        assert page.locator("#images img").count() >= 90
-        shot(page, "04-images.png", console_errors)
-
-        print("5. scene graph tab")
-        page.click("#tab-scene")
-        tree = page.locator("#tree").inner_text()
-        assert tree.strip()
-        assert ":" in tree
-        shot(page, "05-scene.png", console_errors)
-
-        print("6. verify tab")
-        page.click("#tab-verify")
-        rows = page.locator("#verify .verify-row").count()
-        assert rows == 4, rows
-        dots = page.locator("#verify .dot").evaluate_all(
-            "els => els.map(e => e.className)")
-        assert not any("bad" in c for c in dots), dots
-        shot(page, "06-verify.png", console_errors)
-
-        print("7. rebuild with a title and clock position")
-        page.click("#tab-build")
-        page.fill("#title", "E2E Midnight")
-        page.fill("#time-y", "300")
-        with page.expect_response(lambda r: r.url.endswith("/api/build") and r.request.method == "POST"):
-            page.click("#build")
-        page.wait_for_function("document.querySelector('#build-note').textContent.includes('Built')")
-        page.wait_for_function("!document.querySelector('#download').disabled")
-        assert page.locator("#face-name").inner_text() == "E2E Midnight"
-        note = page.locator("#build-note").inner_text()
-        print("   ", note)
-        assert "Built" in note
-        shot(page, "07-rebuilt.png", console_errors)
-
-        print("8. download the rebuilt face")
-        download_dir = Path("/tmp/opencode")
-        download_dir.mkdir(parents=True, exist_ok=True)
-        with page.expect_download() as download_info:
-            page.click("#download")
-        download = download_info.value
-        target = download_dir / "e2e-rebuilt.hwt"
-        download.save_as(str(target))
-        assert target.stat().st_size > 1000
-        print(f"   downloaded {target} ({target.stat().st_size} bytes)")
-
-        print("9. upload a different example")
-        with page.expect_response(lambda r: r.url.endswith("/api/analyze") and r.request.method == "POST"):
-            page.set_input_files("#file", str(FIXTURES / "blackred.hwt"))
-        page.wait_for_function("document.querySelector('#face-name').textContent === 'Reds'")
+        print("2. open a bundled sample")
+        open_sample(page, "blackred.hwt")
         assert page.locator("#face-name").inner_text() == "Reds"
-        assert page.locator("#download").is_disabled()
-        shot(page, "08-upload.png", console_errors)
+        assert page.locator(".el").count() == 10
+        page.click("#tab-images")
+        assert page.locator("#image-grid .img-card").count() >= 8
+        shot(page, "02-open.png")
+
+        print("3. drag an element on the canvas")
+        page.click("#tab-layers")
+        assert page.locator(".layer").count() == 10
+        page.locator("#layers .layer").nth(1).click()
+        assert page.locator("#props .props-head .name").inner_text().startswith("textbox")
+        before = value(page, "box.0")
+        drag_selected(page, 20, 10)
+        after = value(page, "box.0")
+        print(f"   box.0 {before} -> {after}")
+        assert after == before + 20, (before, after)
+        assert value(page, "box.1") >= 29
+        shot(page, "03-dragged.png")
+
+        print("4. edit face details")
+        page.click("#tab-design")
+        page.fill('#meta [data-meta="title"]', "E2E Reds")
+        page.wait_for_function("document.querySelector('#face-name').textContent === 'E2E Reds'")
+        page.wait_for_timeout(50)
+        shot(page, "04-meta.png")
+
+        print("5. upload and add an image")
+        count_before = page.locator("#image-grid .img-card").count()
+        page.click("#tab-images")
+        page.click("#add-png")
+        page.set_input_files("#png", str(dot_png))
+        page.wait_for_function(
+            f"document.querySelectorAll('#image-grid .img-card').length > {count_before}")
+        assert page.locator("#image-grid .img-card").count() == count_before + 1
+
+        print("6. add an image layer")
+        elements_before = page.locator(".el").count()
+        page.click("#tab-design")
+        with page.expect_response(is_save):
+            page.click("#add-image")
+        page.wait_for_function(f"document.querySelectorAll('.el').length > {elements_before}")
+        assert page.locator(".el").count() == elements_before + 1
+        shot(page, "05-added-layer.png")
+
+        print("7. verify and export")
+        page.click("#tab-verify")
+        with page.expect_response(is_save):
+            page.click("#verify-now")
+        page.wait_for_timeout(120)
+        dots = page.locator("#verify .dot").evaluate_all("els => els.map(e => e.className)")
+        assert not any("bad" in c for c in dots), dots
+        with page.expect_download() as download_info:
+            page.click("#export3")
+        download = download_info.value
+        download.save_as(str(export_path))
+        size = export_path.stat().st_size
+        print(f"   exported {export_path} ({size} bytes)")
+        assert size > 1000
+
+        data = export_path.read_bytes()
+        result = face.roundtrip(data)
+        assert result["ok"], result
+        assert face.inspect(data)["description"]["title"] == "E2E Reds"
+        shot(page, "06-verify.png")
+
+        print("8. new face from scratch, then drag")
+        with page.expect_response(lambda r: r.url.endswith("/api/new") and r.request.method == "POST"):
+            page.click("#new")
+        page.wait_for_function("document.querySelector('#face-name').textContent === 'New face'")
+        assert page.locator(".el").count() == 7
+        page.click("#tab-layers")
+        page.locator("#layers .layer").nth(1).click()
+        start_x = value(page, "x")
+        drag_selected(page, 12, 6)
+        assert value(page, "x") == start_x + 12
+        shot(page, "07-new-face.png")
+
+        print("9. revert an opened file")
+        page.click("#tab-design")
+        open_sample(page, "blackred.hwt")
+        page.fill('#meta [data-meta="title"]', "Temporary")
+        page.wait_for_function("document.querySelector('#face-name').textContent === 'Temporary'")
+        with page.expect_response(lambda r: r.url.endswith("/api/open") and r.request.method == "POST"):
+            page.click("#revert")
+        page.wait_for_function("document.querySelector('#face-name').textContent === 'Reds'")
+        shot(page, "08-reverted.png")
 
         print("10. no browser errors")
         assert not page_errors, page_errors
@@ -175,15 +219,11 @@ def run(url):
         mobile = browser.new_context(viewport={"width": 430, "height": 900})
         mpage = mobile.new_page()
         mpage.goto(url, wait_until="networkidle")
-        mpage.wait_for_function("document.querySelectorAll('#samples option').length > 1")
-        with mpage.expect_response(lambda r: r.url.endswith("/api/analyze")):
-            mpage.select_option("#samples", "blackred.hwt")
-        mpage.locator("#workspace").wait_for(state="visible")
+        open_sample(mpage, "blackred.hwt")
         mpage.wait_for_timeout(150)
-        mobile.screenshot_path = SHOTS / "09-mobile.png"
-        mpage.screenshot(path=str(mobile.screenshot_path), full_page=True)
-        print(f"  screenshot {mobile.screenshot_path.relative_to(PYTHON_DIR.parent)}")
-        assert mpage.locator("#preview").is_visible()
+        mpage.screenshot(path=str(SHOTS / "09-mobile.png"), full_page=True)
+        print(f"  screenshot {(SHOTS / '09-mobile.png').relative_to(PYTHON_DIR.parent)}")
+        assert mpage.locator("#stage").is_visible()
         scroll_width = mpage.evaluate("document.documentElement.scrollWidth")
         inner_width = mpage.evaluate("window.innerWidth")
         assert scroll_width <= inner_width, f"mobile overflows: {scroll_width} > {inner_width}"

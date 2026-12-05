@@ -1,19 +1,20 @@
-"""Zero-dependency web workbench server (Python port)."""
+"""Zero-dependency web workbench server (Python port + editor)."""
 
 import base64
 import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from . import face, png
+from . import document, face, png, template
 from .protobuf import parse as parse_pb
 from .scene import to_tree
 from .container import decode_entry, image_id
+from .render import render, FakeTime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.join(HERE, "web")
 FIXTURES = os.path.normpath(os.path.join(HERE, "..", "..", "app", "test", "fixtures"))
-MAX_BODY = 12 * 1024 * 1024
+MAX_BODY = 48 * 1024 * 1024
 
 
 def analyze(buf, name):
@@ -48,6 +49,34 @@ def analyze(buf, name):
         "preview3x": base64.b64encode(preview3x["png"]).decode("ascii"),
         "images": images,
     }
+
+
+def _b64(data):
+    return base64.b64encode(data).decode("ascii")
+
+
+def build_view(doc, data=None, name="", full=True, time=None):
+    """One response shape shared by new/open/save: bytes + render + metadata."""
+    if data is None:
+        data = document.build(doc)
+    container = face.open_face(data)["container"]
+    rendered = render(container, time=FakeTime.parse(time) if time else None,
+                      scale=1, annotate=False)
+    view = {
+        "name": name,
+        "document": doc,
+        "data": _b64(data),
+        "preview": _b64(png.encode(rendered["width"], rendered["height"],
+                                   rendered["pixels"])),
+        "elements": document.elements(doc),
+        "images": [{key: image[key] for key in ("id", "width", "height", "png", "label")
+                    if key in image} for image in doc.get("images", [])],
+        "inspect": face.inspect(data),
+    }
+    if full:
+        view["roundtrip"] = face.roundtrip(data)
+        view["scene"] = to_tree(parse_pb(container["sceneRaw"]), depth=5, max_nodes=3000)
+    return view
 
 
 def sample_names():
@@ -122,6 +151,27 @@ class Handler(BaseHTTPRequestHandler):
                 if not buf:
                     return self._json({"error": "empty file"}, 400)
                 return self._json(analyze(buf, body.get("name") or "upload.hwt"))
+            if path == "/api/new":
+                doc = template.starter(str(body.get("title") or "New face")[:80],
+                                       str(body.get("theme") or "NEWFACE")[:24])
+                return self._json(build_view(doc, name="new-face.hwt", full=True,
+                                             time=body.get("time")))
+            if path == "/api/open":
+                buf = base64.b64decode(body.get("data") or "")
+                if not buf:
+                    return self._json({"error": "empty file"}, 400)
+                doc = document.to_document(buf)
+                return self._json(build_view(doc, data=buf,
+                                             name=body.get("name") or "upload.hwt",
+                                             full=True, time=body.get("time")))
+            if path == "/api/save":
+                doc = body.get("document")
+                if not isinstance(doc, dict):
+                    return self._json({"error": "document missing"}, 400)
+                name = body.get("name") or "edited.hwt"
+                return self._json(build_view(doc, name=name,
+                                             full=body.get("full", True),
+                                             time=body.get("time")))
             if path == "/api/build":
                 return self._json(build(body))
             return self._json({"error": "not found"}, 404)

@@ -27,12 +27,12 @@
   html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); }
   body { min-height: 100dvh; }
   a { color: var(--accent); }
-  button, input, select { font: inherit; color: inherit; }
+  button, input, select, textarea { font: inherit; color: inherit; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 
   header.top {
-    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
-    padding: 18px 26px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 14px 22px; border-bottom: 1px solid var(--line);
     background: linear-gradient(180deg, #0a0e10, var(--bg));
     position: sticky; top: 0; z-index: 5;
   }
@@ -41,116 +41,160 @@
   .brand strong span { color: var(--accent); }
   .brand small { color: var(--dim); font-size: 12px; }
   .top .spacer { flex: 1; }
+  .status { color: var(--dim); font-size: 12px; font-family: var(--mono); }
   .btn {
     display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
     background: var(--panel-2); border: 1px solid var(--line);
-    padding: 9px 14px; border-radius: 999px; text-decoration: none;
+    padding: 8px 13px; border-radius: 999px; text-decoration: none; font-size: 14px;
     transition: border-color .15s, background .15s;
   }
   .btn:hover { border-color: #33464f; background: #151c21; }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 650; }
   .btn.primary:hover { filter: brightness(1.06); }
+  .btn.danger { color: var(--bad); border-color: #4a2020; }
+  .btn.small { padding: 5px 10px; font-size: 12px; }
   .btn[disabled] { opacity: .45; cursor: not-allowed; }
   .file { position: relative; overflow: hidden; }
   .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .hidden-input { display: none; }
 
-  main { max-width: 1240px; margin: 0 auto; padding: 26px; }
+  main { max-width: 1320px; margin: 0 auto; padding: 22px; }
   .empty {
-    border: 1px dashed #2b3a41; border-radius: 22px; padding: 64px 24px; text-align: center;
+    border: 1px dashed #2b3a41; border-radius: 22px; padding: 60px 24px; text-align: center;
     background: radial-gradient(900px 300px at 50% -10%, #0d1417, transparent);
   }
   .empty h1 { margin: 0 0 8px; font-size: clamp(26px, 4vw, 40px); letter-spacing: -.02em; }
-  .empty p { color: var(--muted); margin: 0 auto 24px; max-width: 60ch; line-height: 1.6; }
+  .empty p { color: var(--muted); margin: 0 auto 24px; max-width: 62ch; line-height: 1.6; }
   .empty .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
   .drop-hot { border-color: var(--accent); background: #07120e; }
 
-  .face-head { display: flex; align-items: flex-start; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
-  .face-title h2 { margin: 0; font-size: 26px; letter-spacing: -.01em; }
-  .face-title p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
-  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .face-head { display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  .face-title h2 { margin: 0; font-size: 24px; letter-spacing: -.01em; }
+  .face-title p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
   .chip {
-    font-family: var(--mono); font-size: 12px; color: var(--muted);
-    border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 4px 10px;
+    font-family: var(--mono); font-size: 11.5px; color: var(--muted);
+    border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 3px 9px;
   }
   .chip.ok { color: var(--accent); border-color: #1c4a3a; }
   .chip.bad { color: var(--bad); border-color: #4a2020; }
   .chip.warn { color: var(--warn); border-color: #4a3d1c; }
 
-  .layout { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 22px; align-items: start; }
-  .layout > * { min-width: 0; }
-  @media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+  .editor { display: grid; grid-template-columns: minmax(280px, 360px) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .editor > * { min-width: 0; }
+  .stage-col { position: sticky; top: 78px; }
+  @media (max-width: 900px) { .editor { grid-template-columns: minmax(0, 1fr); } .stage-col { position: static; } }
 
-  .device {
-    background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 18px;
-    position: sticky; top: 92px;
-  }
-  .device .screen {
-    width: 100%; aspect-ratio: 194 / 368; border-radius: 18px; overflow: hidden;
-    background: #000; border: 1px solid #263238; display: grid; place-items: center;
-  }
-  .device .screen img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; display: block; }
-  .device .controls { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-  .device .controls .btn { padding: 6px 11px; font-size: 13px; }
-  .device .note { color: var(--dim); font-size: 12px; line-height: 1.5; margin-top: 12px; }
+  section.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  section.panel + section.panel { margin-top: 14px; }
+  .side section.panel + section.panel { margin-top: 14px; }
+  h3 { margin: 0 0 12px; font-size: 13px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  h3 .spacer { flex: 1; }
 
-  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 18px; overflow-x: auto; }
+  .stage {
+    position: relative; width: 100%; max-width: 320px; margin: 0 auto;
+    aspect-ratio: 194 / 368; border-radius: 16px; overflow: hidden;
+    background: #000; border: 1px solid #263238; touch-action: none;
+  }
+  .stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; image-rendering: pixelated; display: block; }
+  .overlay { position: absolute; inset: 0; overflow: hidden; }
+  .el {
+    position: absolute; pointer-events: auto; cursor: move; touch-action: none;
+    border: 1px dashed rgba(125, 249, 192, .35); border-radius: 2px;
+  }
+  .el:hover { border-color: rgba(125, 249, 192, .85); background: rgba(125, 249, 192, .06); }
+  .el.sel { border: 2px solid var(--accent); background: rgba(125, 249, 192, .10); box-shadow: inset 0 0 0 1px rgba(0,0,0,.5); }
+  .el .tag {
+    position: absolute; left: 0; top: 0; display: none; pointer-events: none;
+    font-family: var(--mono); font-size: 9.5px; line-height: 1.4; white-space: nowrap;
+    background: var(--accent); color: var(--accent-ink); padding: 0 3px; border-radius: 2px;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  }
+  .el.sel .tag, .el:hover .tag { display: block; }
+
+  .stage-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+  .stage-tools .field { flex: 1; min-width: 120px; }
+  .note { color: var(--dim); font-size: 12px; line-height: 1.5; margin: 10px 0 0; }
+
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 14px; overflow-x: auto; }
   .tabs button {
     background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted);
-    padding: 10px 14px; cursor: pointer; white-space: nowrap; font-size: 14px;
+    padding: 9px 13px; cursor: pointer; white-space: nowrap; font-size: 14px;
   }
   .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
   .tabs button:hover { color: var(--ink); }
 
-  section.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
-  section.panel + section.panel { margin-top: 16px; }
-  h3 { margin: 0 0 14px; font-size: 15px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line-soft); }
-  th { color: var(--dim); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
-  td.mono, .mono { font-family: var(--mono); }
-  td.num { font-family: var(--mono); text-align: right; }
-  .ok { color: var(--accent); }
-  .bad { color: var(--bad); }
-  .warn { color: var(--warn); }
-  .muted { color: var(--muted); }
+  .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .field > span, .field label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .field input, .field select, .field textarea {
+    width: 100%; background: #070a0c; border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 10px; font-size: 13.5px;
+  }
+  .field textarea { resize: vertical; min-height: 58px; }
+  .field input[type="number"] { font-family: var(--mono); }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row.end { justify-content: flex-end; }
+  .hint { color: var(--dim); font-size: 12px; line-height: 1.5; margin: 0; }
+  .props-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .props-head .name { font-family: var(--mono); font-size: 13px; }
+  .props-head .spacer { flex: 1; }
+  .props-body { display: grid; gap: 12px; }
+  .glyph-list { display: grid; gap: 6px; max-height: 230px; overflow: auto; padding-right: 4px; }
+  .glyph-row { display: grid; grid-template-columns: 26px minmax(0, 1fr) 26px; gap: 6px; align-items: center; }
+  .glyph-row .idx { font-family: var(--mono); color: var(--dim); font-size: 11px; text-align: right; }
+  .glyph-row select { width: 100%; background: #070a0c; border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; font-size: 12.5px; }
+  .icon-btn { background: none; border: 1px solid var(--line); border-radius: 7px; cursor: pointer; color: var(--muted); padding: 4px 0; line-height: 1; }
+  .icon-btn:hover { color: var(--bad); border-color: #4a2020; }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
-  .thumb { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #000; }
-  .thumb img { display: block; width: 100%; height: 92px; object-fit: contain; image-rendering: pixelated; background:
-      repeating-conic-gradient(#12181b 0 25%, #0b0f11 0 50%) 0 0 / 12px 12px; }
-  .thumb figcaption { font-family: var(--mono); font-size: 10.5px; color: var(--muted); padding: 5px 6px; display: flex; justify-content: space-between; gap: 4px; }
-  .thumb .badge { color: var(--warn); }
+  .layer-group { border: 1px solid var(--line-soft); border-radius: 10px; margin-bottom: 8px; overflow: hidden; }
+  .layer-group-head { display: flex; gap: 8px; align-items: center; padding: 7px 10px; background: var(--panel-2); font-size: 12px; font-family: var(--mono); color: var(--muted); }
+  .layer-group-head .spacer { flex: 1; }
+  .layer {
+    display: flex; width: 100%; gap: 10px; align-items: center; text-align: left;
+    background: none; border: 0; border-top: 1px solid var(--line-soft); padding: 8px 10px;
+    cursor: pointer; font-size: 13px;
+  }
+  .layer:hover { background: #0f1518; }
+  .layer.sel { background: #0e1b17; box-shadow: inset 2px 0 0 var(--accent); }
+  .layer .label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .layer .geom { color: var(--dim); font-family: var(--mono); font-size: 11px; }
 
+  .img-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 10px; }
+  .img-card { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #000; }
+  .img-card img {
+    display: block; width: 100%; height: 92px; object-fit: contain; image-rendering: pixelated;
+    background: repeating-conic-gradient(#12181b 0 25%, #0b0f11 0 50%) 0 0 / 12px 12px;
+  }
+  .img-card .meta { display: flex; justify-content: space-between; gap: 4px; padding: 5px 7px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+  .img-card .acts { display: flex; gap: 4px; padding: 0 6px 6px; }
+  .img-card .acts .btn { flex: 1; justify-content: center; padding: 4px 5px; font-size: 11px; }
+  .thumb-preview { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .thumb-preview img { width: 92px; aspect-ratio: 126 / 238; object-fit: contain; border: 1px solid var(--line); border-radius: 8px; image-rendering: pixelated; background: #000; }
+
+  .verify-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line-soft); }
+  .verify-row:last-child { border-bottom: 0; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--dim); flex: none; }
+  .dot.ok { background: var(--accent); } .dot.bad { background: var(--bad); } .dot.warn { background: var(--warn); }
+  .verify-row .what { flex: 1; }
+  .verify-row .how { color: var(--muted); font-size: 12px; font-family: var(--mono); }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; color: var(--muted); font-size: 13px; }
   pre.tree {
-    margin: 0; padding: 16px; overflow: auto; max-height: 560px; font-family: var(--mono);
-    font-size: 12.5px; line-height: 1.55; background: #070a0c; border: 1px solid var(--line-soft); border-radius: 10px;
+    margin: 8px 0 0; padding: 12px; overflow: auto; max-height: 360px; font-family: var(--mono);
+    font-size: 11.5px; line-height: 1.5; background: #070a0c; border: 1px solid var(--line-soft); border-radius: 8px;
   }
   pre.tree .f { color: #6fb3c9; } pre.tree .s { color: var(--accent); } pre.tree .v { color: #d9c98a; }
 
-  .verify-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
-  .verify-row:last-child { border-bottom: 0; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--dim); }
-  .dot.ok { background: var(--accent); } .dot.bad { background: var(--bad); } .dot.warn { background: var(--warn); }
-  .verify-row .what { flex: 1; }
-  .verify-row .how { color: var(--muted); font-size: 12.5px; font-family: var(--mono); }
-
-  .builder { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); align-items: end; }
-  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .05em; }
-  .field input[type="text"], .field input[type="number"] {
-    width: 100%; background: #070a0c; border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px;
-  }
-  .field input[type="file"] { width: 100%; font-size: 12px; color: var(--muted); }
-  .hint { color: var(--dim); font-size: 12px; line-height: 1.5; margin: 0; }
-
   .toast {
-    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
-    background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 18px;
-    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 20; max-width: 90vw;
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
+    background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 11px 16px;
+    opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 20; max-width: 90vw; font-size: 13.5px;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   .toast.bad { border-color: #4a2020; color: var(--bad); }
-
-  .spin { width: 14px; height: 14px; border: 2px solid #2a3a40; border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+  .spin { width: 12px; height: 12px; border: 2px solid #2a3a40; border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; display: inline-block; }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
   .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -160,16 +204,20 @@
 <header class="top">
   <div class="brand"><strong>face<span>forge</span></strong><small>Band 6 .hwt workbench</small></div>
   <div class="spacer"></div>
+  <span class="status" id="status"></span>
   <label class="btn file">Open .hwt<input id="file" type="file" accept=".hwt,application/zip" aria-label="Open a watch face file"></label>
-  <label class="btn">Sample<select id="samples" aria-label="Load a sample face" style="background:transparent;border:0;color:var(--muted)"><option value="">—</option></select></label>
+  <button class="btn" id="new">New face</button>
+  <label class="btn">Samples<select id="samples" aria-label="Load a sample face" style="background:transparent;border:0;color:var(--muted);max-width:130px"><option value="">—</option></select></label>
+  <button class="btn primary" id="export" disabled>Export .hwt</button>
 </header>
 
 <main>
   <div id="empty" class="empty">
-    <h1>Look inside a watch face.</h1>
-    <p>Drop a HUAWEI Band 6 <code>.hwt</code> file here. faceforge decodes the container, protobuf scene graph and RLE images, renders a preview, and proves byte-identity — all in the browser tab, nothing uploaded anywhere.</p>
+    <h1>Build it, drag it, ship it.</h1>
+    <p>Open a HUAWEI Band 6 <code>.hwt</code> to edit every element in the browser, or start a new face from scratch. Drag on the preview to move layers, swap images, change colours and text, then export a verified file. Nothing leaves this machine.</p>
     <div class="row">
-      <label class="btn primary file">Choose .hwt<input id="file2" type="file" accept=".hwt,application/zip" aria-label="Open a watch face file"></label>
+      <label class="btn primary" for="file">Open .hwt</label>
+      <button class="btn" id="new2">New face</button>
       <button class="btn" id="demo">Load a sample</button>
     </div>
   </div>
@@ -182,59 +230,103 @@
         <div class="chips" id="chips"></div>
       </div>
       <div class="spacer" style="flex:1"></div>
-      <button class="btn" id="download">Download rebuilt .hwt</button>
+      <button class="btn small" id="revert" disabled>Revert</button>
+      <button class="btn primary" id="export2" disabled>Export .hwt</button>
     </div>
 
-    <div class="layout">
-      <aside class="device">
-        <div class="screen"><img id="preview" alt="Rendered preview of the watch face"></div>
-        <div class="controls">
-          <button class="btn" data-scale="1" aria-pressed="true">1×</button>
-          <button class="btn" data-scale="3" aria-pressed="false">3×</button>
-          <span class="muted" style="align-self:center;font-size:12px" id="preview-meta"></span>
-        </div>
-        <p class="note">Emulator, not the device: positions, layers and glyph tables are drawn from the scene graph; sensor values and firmware text are marked with a magenta outline.</p>
+    <div class="editor">
+      <aside class="stage-col">
+        <section class="panel">
+          <div class="stage" id="stage">
+            <img id="render" alt="Rendered preview of the watch face">
+            <div class="overlay" id="overlay" aria-label="Editable elements"></div>
+          </div>
+          <div class="stage-tools">
+            <label class="field"><span>Preview time</span><input id="time" type="text" value="10:08:36" inputmode="numeric" aria-label="Preview time HH:MM:SS"></label>
+            <span class="hint">194×368</span>
+          </div>
+          <p class="note">Drag a box to move it, or use arrow keys. Dashed boxes are editable elements. Widget children are rendered but stay opaque, and magenta marks firmware-drawn values the emulator cannot know.</p>
+        </section>
       </aside>
 
-      <div>
-        <div class="tabs" role="tablist" aria-label="Face views">
-          <button role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true">Overview</button>
+      <div class="side">
+        <div class="tabs" role="tablist" aria-label="Editor panels">
+          <button role="tab" id="tab-design" aria-controls="panel-design" aria-selected="true">Design</button>
+          <button role="tab" id="tab-layers" aria-controls="panel-layers" aria-selected="false">Layers</button>
           <button role="tab" id="tab-images" aria-controls="panel-images" aria-selected="false">Images</button>
-          <button role="tab" id="tab-scene" aria-controls="panel-scene" aria-selected="false">Scene graph</button>
           <button role="tab" id="tab-verify" aria-controls="panel-verify" aria-selected="false">Verify</button>
-          <button role="tab" id="tab-build" aria-controls="panel-build" aria-selected="false">Rebuild</button>
         </div>
 
-        <div role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
-          <section class="panel"><h3>File</h3><table id="members"></table></section>
-          <section class="panel"><h3>Container</h3><table id="header"></table></section>
-          <section class="panel"><h3>Scene groups</h3><table id="groups"></table></section>
-          <section class="panel"><h3>Data fields</h3><table id="fields"></table></section>
-        </div>
+        <div role="tabpanel" id="panel-design">
+          <section class="panel" id="props">
+            <h3>Selected element</h3>
+            <p class="hint">Click an element on the preview or in Layers.</p>
+          </section>
 
-        <div role="tabpanel" id="panel-images" aria-labelledby="tab-images" hidden>
-          <section class="panel"><h3>Images <span class="muted" id="image-count"></span></h3><div class="grid" id="images"></div></section>
-        </div>
-
-        <div role="tabpanel" id="panel-scene" aria-labelledby="tab-scene" hidden>
-          <section class="panel"><h3>Protobuf scene graph</h3><pre class="tree" id="tree"></pre></section>
-        </div>
-
-        <div role="tabpanel" id="panel-verify" aria-labelledby="tab-verify" hidden>
-          <section class="panel"><h3>Byte identity</h3><div id="verify"></div><p class="hint" id="verify-note"></p></section>
-        </div>
-
-        <div role="tabpanel" id="panel-build" aria-labelledby="tab-build" hidden>
-          <section class="panel">
-            <h3>Rebuild</h3>
-            <p class="hint" style="margin-bottom:16px">Edits are surgical: the new panel is appended, the background reference is repointed, clock glyphs move, and every field this app does not model is preserved byte-for-byte.</p>
-            <div class="builder">
-              <div class="field"><label for="bg">Background PNG (194×368)</label><input id="bg" type="file" accept="image/png"></div>
-              <div class="field"><label for="time-y">Clock Y</label><input id="time-y" type="number" min="0" max="340" placeholder="unchanged"></div>
-              <div class="field"><label for="title">Title</label><input id="title" type="text" placeholder="unchanged" maxlength="80"></div>
-              <div class="field"><button class="btn primary" id="build">Build .hwt</button></div>
+          <section class="panel" id="meta">
+            <h3>Face details</h3>
+            <div class="grid-2">
+              <label class="field"><span>Title</span><input data-meta="title" maxlength="80"></label>
+              <label class="field"><span>Theme code</span><input data-meta="theme" maxlength="24"></label>
+              <label class="field"><span>Author</span><input data-meta="author" maxlength="80"></label>
+              <label class="field"><span>Designer</span><input data-meta="designer" maxlength="80"></label>
+              <label class="field"><span>Version</span><input data-meta="version" maxlength="24"></label>
+              <label class="field"><span>Brief info</span><input data-meta="briefinfo" maxlength="400"></label>
             </div>
-            <p class="hint" id="build-note" style="margin-top:14px"></p>
+          </section>
+
+          <section class="panel">
+            <h3>Add elements</h3>
+            <div class="grid-2">
+              <label class="field"><span>Image layer</span><select id="add-image-src"></select></label>
+              <div class="field"><span>&nbsp;</span><button class="btn" id="add-image">Add image layer</button></div>
+              <div class="field"><span>&nbsp;</span><button class="btn" id="add-textbox">Add textbox</button></div>
+              <div class="field"><span>&nbsp;</span><button class="btn" id="add-quad">Add quad image</button></div>
+              <label class="field"><span>Hand image</span><select id="add-hand-src"></select></label>
+              <div class="field"><span>&nbsp;</span><button class="btn" id="add-hand">Add hand</button></div>
+            </div>
+            <p class="hint" style="margin-top:10px">New elements go into the background group (group 0) and draw above the background. Hands and quads use the measured form payloads; the firmware's rotation mapping is not proven, so they may not animate on hardware.</p>
+          </section>
+        </div>
+
+        <div role="tabpanel" id="panel-layers" hidden>
+          <section class="panel"><h3>Layers</h3><div id="layers"></div></section>
+        </div>
+
+        <div role="tabpanel" id="panel-images" hidden>
+          <section class="panel">
+            <h3>Images <span class="muted" id="image-count"></span><span class="spacer"></span><button class="btn small" id="add-png">Upload PNG</button></h3>
+            <div class="img-grid" id="image-grid"></div>
+          </section>
+          <section class="panel">
+            <h3>Thumbnail</h3>
+            <div class="thumb-preview">
+              <img id="thumb" alt="Gallery thumbnail">
+              <div>
+                <p class="hint" style="margin-bottom:10px">Entry 0 is the 126×238 gallery thumbnail.</p>
+                <div class="row">
+                  <button class="btn small" id="thumb-from-preview">Use current preview</button>
+                  <button class="btn small" id="thumb-upload">Upload thumbnail</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div role="tabpanel" id="panel-verify" hidden>
+          <section class="panel">
+            <h3>Verification</h3>
+            <div id="verify"></div>
+            <p class="hint" id="verify-note"></p>
+            <div class="row" style="margin-top:14px">
+              <button class="btn" id="verify-now">Verify now</button>
+              <button class="btn primary" id="export3" disabled>Export .hwt</button>
+              <button class="btn" id="save-json">Save document JSON</button>
+            </div>
+            <details>
+              <summary>Protobuf scene graph</summary>
+              <pre class="tree" id="tree"></pre>
+            </details>
           </section>
         </div>
       </div>
@@ -243,21 +335,42 @@
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input id="png" type="file" accept="image/png" class="hidden-input">
 
 <script>
+const PANEL = { w: 194, h: 368 };
 const $ = (id) => document.getElementById(id);
-const state = { base64: null, name: null, data: null, scale: 1 };
+const state = {
+  doc: null, view: null, name: "new-face.hwt", elements: [],
+  selected: null, time: "10:08:36", rev: 0, original: null,
+  pendingPng: null,
+};
+let saveTimer = null;
+let queue = Promise.resolve();
 
 function toast(message, bad = false) {
   const el = $("toast");
   el.textContent = message;
   el.className = "toast show" + (bad ? " bad" : "");
   clearTimeout(el._t);
-  el._t = setTimeout(() => (el.className = "toast"), 3600);
+  el._t = setTimeout(() => (el.className = "toast"), 4000);
 }
 
 function esc(text) {
   return String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function status(text, busy = false) {
+  $("status").innerHTML = busy ? '<span class="spin"></span> ' + esc(text) : esc(text);
+}
+
+async function api(path, body) {
+  const response = await fetch(path, {
+    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "request failed");
+  return data;
 }
 
 function fileToBase64(file) {
@@ -269,114 +382,533 @@ function fileToBase64(file) {
   });
 }
 
-async function loadFile(file) {
-  if (!file) return;
+function fileToDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
+function imageSize(dataUrl) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+    img.onerror = () => reject(new Error("not a readable PNG"));
+    img.src = dataUrl;
+  });
+}
+
+function isEditing(selector) {
+  return document.activeElement && document.activeElement.closest && document.activeElement.closest(selector);
+}
+
+function touch() {
+  state.rev += 1;
+  scheduleSave();
+}
+
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    doSave(false).catch((err) => toast(err.message, true));
+  }, 320);
+}
+
+function enqueue(fn) {
+  const run = queue.then(fn);
+  queue = run.catch(() => {});
+  return run;
+}
+
+async function saveNow(full) {
+  const rev = state.rev;
+  status("saving…", true);
   try {
-    toast("Decoding " + file.name + " …");
-    const base64 = await fileToBase64(file);
-    await analyze(base64, file.name);
-  } catch (err) {
-    toast(err.message, true);
+    const view = await api("/api/save", {
+      document: state.doc, name: state.name, full, time: state.time,
+    });
+    if (state.rev === rev) applyView(view);
+    return { view, fresh: state.rev === rev };
+  } finally {
+    status("");
   }
 }
 
-async function analyze(base64, name) {
-  const response = await fetch("/api/analyze", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ name, data: base64 }),
-  });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "analysis failed");
-  state.base64 = base64;
-  state.name = name;
-  state.data = data;
-  state.scale = 1;
-  $("download").disabled = true;
-  render();
+function doSave(full) {
+  return enqueue(() => saveNow(full));
 }
 
-function render() {
-  const { inspect: info, roundtrip, images } = state.data;
+async function flush(full) {
+  clearTimeout(saveTimer);
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const { view, fresh } = await doSave(full);
+    if (fresh) return view;
+  }
+  throw new Error("still changing while saving; try again");
+}
+
+function applyView(view) {
+  state.view = view;
+  state.doc = view.document;
+  state.name = view.name || state.name;
+  state.elements = view.elements || [];
+  if (state.selected && !state.elements.some((e) => e.key === state.selected)) state.selected = null;
   $("empty").hidden = true;
   $("workspace").hidden = false;
-  $("face-name").textContent = info.description?.title || state.name;
-  $("face-sub").textContent = `${state.name} · ${info.imageCount} images · ${info.scene.slotCount} slots · ${info.scene.widgetCount} widgets`;
+  for (const id of ["export", "export2", "export3"]) $(id).disabled = false;
+  $("revert").disabled = !state.original;
+  renderAll();
+}
+
+function renderAll() {
+  if (!state.doc) return;
+  renderHead();
+  $("render").src = "data:image/png;base64," + state.view.preview;
+  paintOverlay();
+  if (!isEditing("#props")) renderProps();
+  if (!isEditing("#meta")) renderMeta();
+  refreshImagePickers();
+  if (!$("panel-layers").hidden) renderLayers();
+  if (!$("panel-images").hidden) renderImagePanel();
+  if (!$("panel-verify").hidden) { renderVerify(); renderTree(); }
+}
+
+function renderHead() {
+  const doc = state.doc;
+  $("face-name").textContent = doc.title || state.name || "Untitled face";
+  $("face-sub").textContent = `${state.name} · ${doc.groups.length} groups · ${state.elements.length} elements · ${doc.images.length} images`;
   const chips = [];
-  chips.push(chip(info.roundtrip, roundtrip.ok ? "payload byte-exact" : "payload differs", roundtrip.ok ? "ok" : "bad"));
-  chips.push(chip("zip", roundtrip.zip ? "whole file exact" : "packer differs", roundtrip.zip ? "ok" : "warn"));
-  if (info.description?.screen) chips.push(chip("screen", info.description.screen));
-  if (info.scene.theme) chips.push(chip("theme", info.scene.theme));
-  if (info.hashCode?.present) chips.push(chip("hashCode", info.hashCode.valid ? (info.hashCode.match.every(Boolean) ? "valid" : "stale") : "unreadable", info.hashCode.match?.every(Boolean) ? "ok" : "warn"));
+  if (doc.theme) chips.push(`<span class="chip">theme · ${esc(doc.theme)}</span>`);
+  if (state.view.roundtrip) {
+    const ok = state.view.roundtrip.ok;
+    chips.push(`<span class="chip ${ok ? "ok" : "bad"}">${ok ? "payload byte-exact" : "payload differs"}</span>`);
+  }
+  chips.push(`<span class="chip">${doc.thumbnail ? "thumbnail" : "no thumbnail"}</span>`);
   $("chips").innerHTML = chips.join("");
-
-  renderPreview();
-  renderMembers(info);
-  renderHeader(info);
-  renderGroups(info);
-  renderFields(info);
-  renderImages(images);
-  renderTree(state.data.scene);
-  renderVerify(roundtrip);
-  $("image-count").textContent = `(${images.length} decoded)`;
 }
 
-function chip(label, value, tone) {
-  return `<span class="chip ${tone || ""}">${esc(label)}${value ? ` · ${esc(value)}` : ""}</span>`;
+// ---- document helpers ------------------------------------------------------
+
+function findSlot(key) {
+  for (const group of state.doc.groups) {
+    for (const slot of group.slots || []) if (slot.key === key) return slot;
+  }
+  return null;
 }
 
-function renderPreview() {
-  const url = state.scale === 3 ? state.data.preview3x : state.data.preview;
-  $("preview").src = "data:image/png;base64," + url;
-  $("preview-meta").textContent = `${194 * state.scale}×${368 * state.scale}`;
-  document.querySelectorAll("[data-scale]").forEach((button) => {
-    const active = Number(button.dataset.scale) === state.scale;
-    button.setAttribute("aria-pressed", String(active));
-    button.classList.toggle("primary", active);
+function groupOfSlot(slot) {
+  return state.doc.groups.find((group) => (group.slots || []).includes(slot));
+}
+
+function rekey() {
+  state.doc.groups.forEach((group, gi) => {
+    (group.slots || []).forEach((slot, si) => { slot.key = `g${gi}s${si}`; });
   });
 }
 
-function renderMembers(info) {
-  const rows = info.members.map((m) => `<tr><td class="mono">${esc(m.name)}</td><td class="num">${m.size.toLocaleString()}</td><td class="muted">${m.method === 8 ? "deflate" : "stored"}</td></tr>`);
-  $("members").innerHTML = `<thead><tr><th>Member</th><th style="text-align:right">Bytes</th><th>Method</th></tr></thead><tbody>${rows.join("")}</tbody>`;
+function imageSizeMap() {
+  const map = {};
+  for (const image of state.doc.images || []) map[image.id] = [image.width, image.height];
+  return map;
 }
 
-function renderHeader(info) {
-  const h = info.header;
-  const rows = [
-    ["Magic", h.magic],
-    ["Scene length", h.sceneLength],
-    ["Index length", `${h.indexLength} (${h.indexLength / 8} entries)`],
-    ["Blob length", h.blobLength],
-    ["Pad", h.pad],
-    ["File bytes", info.bytes.toLocaleString()],
-  ];
-  $("header").innerHTML = `<tbody>${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num mono">${esc(v)}</td></tr>`).join("")}</tbody>`;
+function sizeOf(id) {
+  const image = (state.doc.images || []).find((item) => item.id === id);
+  return image ? [image.width, image.height] : [0, 0];
 }
 
-function renderGroups(info) {
-  const rows = info.scene.groups.map((g) => {
-    const forms = Object.entries(g.forms || {}).map(([f, n]) => `${f}×${n}`).join(" ");
-    return `<tr><td class="mono">${g.id}</td><td class="num">${g.slots}</td><td class="num">${g.widgets}</td><td class="mono muted">${esc(forms || "—")}</td><td class="mono">${esc(g.image || "—")}</td></tr>`;
+function slotPos(slot) {
+  if (slot.x !== undefined) return [slot.x || 0, slot.y || 0];
+  const box = slot.box || [0, 0, 0, 0];
+  return [box[0] || 0, box[1] || 0];
+}
+
+function setSlotPos(slot, x, y) {
+  if (slot.x !== undefined) { slot.x = x; slot.y = y; }
+  else { slot.box = slot.box || [0, 0, 0, 0]; slot.box[0] = x; slot.box[1] = y; }
+}
+
+function slotRect(slot, sizes) {
+  const form = slot.form;
+  if (form === 1) {
+    const size = sizes[slot.image] || [0, 0];
+    return [slot.x || 0, slot.y || 0, size[0], size[1]];
+  }
+  if (form === 2) {
+    const list = (slot.glyphs || []).map((id) => sizes[id] || [0, 0]);
+    if (!list.length) return [slot.x || 0, slot.y || 0, 4, 4];
+    return [slot.x || 0, slot.y || 0, Math.max(...list.map((a) => a[0])), Math.max(...list.map((a) => a[1]))];
+  }
+  if (form === 3) {
+    const list = (slot.digits || []).map((id) => sizes[id] || [0, 0]);
+    return [slot.x || 0, slot.y || 0, list.reduce((sum, a) => sum + a[0], 0), Math.max(0, ...list.map((a) => a[1]))];
+  }
+  const box = slot.box || [0, 0, 0, 0];
+  return [box[0] || 0, box[1] || 0, box[2] || 0, box[3] || 0];
+}
+
+function setPath(object, path, value) {
+  const parts = path.split(".");
+  let cursor = object;
+  for (let i = 0; i < parts.length - 1; i += 1) cursor = cursor[parts[i]];
+  cursor[parts[parts.length - 1]] = value;
+}
+
+// ---- overlay ---------------------------------------------------------------
+
+function applyRect(el, rect) {
+  const [x, y, w, h] = rect.map(Number);
+  el.style.left = (x / PANEL.w) * 100 + "%";
+  el.style.top = (y / PANEL.h) * 100 + "%";
+  el.style.width = Math.max(w, 2) / PANEL.w * 100 + "%";
+  el.style.height = Math.max(h, 2) / PANEL.h * 100 + "%";
+}
+
+function paintOverlay() {
+  const overlay = $("overlay");
+  overlay.innerHTML = "";
+  const sizes = imageSizeMap();
+  for (const element of state.elements) {
+    const slot = findSlot(element.key);
+    if (!slot) continue;
+    const node = document.createElement("div");
+    node.className = "el" + (state.selected === element.key ? " sel" : "");
+    node.dataset.key = element.key;
+    node.tabIndex = 0;
+    node.setAttribute("role", "button");
+    node.setAttribute("aria-label", `${element.label}. Drag or use arrow keys to move.`);
+    applyRect(node, slotRect(slot, sizes));
+    node.innerHTML = `<span class="tag">${esc(element.label)}</span>`;
+    node.addEventListener("pointerdown", (event) => beginDrag(event, element.key));
+    node.addEventListener("keydown", (event) => moveWithKeys(event, element.key));
+    overlay.appendChild(node);
+  }
+}
+
+function syncOverlay(key) {
+  const slot = findSlot(key);
+  const node = document.querySelector(`.el[data-key="${CSS.escape(key)}"]`);
+  if (slot && node) applyRect(node, slotRect(slot, imageSizeMap()));
+}
+
+function select(key) {
+  state.selected = key;
+  document.querySelectorAll(".el").forEach((node) => {
+    node.classList.toggle("sel", node.dataset.key === key);
   });
-  $("groups").innerHTML = `<thead><tr><th>Group</th><th style="text-align:right">Slots</th><th style="text-align:right">Widgets</th><th>Forms</th><th>Image</th></tr></thead><tbody>${rows.join("")}</tbody>`;
+  renderProps();
+  if (!$("panel-layers").hidden) renderLayers();
 }
 
-function renderFields(info) {
-  if (!info.scene.fields.length) { $("fields").innerHTML = '<tbody><tr><td class="muted">No data-bound slots.</td></tr></tbody>'; return; }
-  const rows = info.scene.fields.map((f) => `<tr><td class="mono">${f.id}</td><td>${esc(f.name)}</td><td class="num">${f.count}</td></tr>`);
-  $("fields").innerHTML = `<thead><tr><th>Field</th><th>Meaning</th><th style="text-align:right">Slots</th></tr></thead><tbody>${rows.join("")}</tbody>`;
+function pointerInStage(event, stage) {
+  const x = ((event.clientX - stage.left) / stage.width) * PANEL.w;
+  const y = ((event.clientY - stage.top) / stage.height) * PANEL.h;
+  return [x, y];
 }
 
-function renderImages(images) {
-  $("images").innerHTML = images.map((image) => `
-    <figure class="thumb">
-      <img src="data:image/png;base64,${image.png}" alt="Image ${image.id} (${image.width}×${image.height})" loading="lazy">
-      <figcaption><span>${image.id}${image.addressable ? "" : ' <span class="badge">thumb</span>'}</span><span>${image.width}×${image.height}</span></figcaption>
-    </figure>`).join("");
+function pointInRect(point, rect) {
+  return point[0] >= rect[0] && point[1] >= rect[1]
+    && point[0] <= rect[0] + rect[2] && point[1] <= rect[1] + rect[3];
 }
 
-function renderTree(nodes, depth = 0) {
+function beginDrag(event, key) {
+  if (event.button !== undefined && event.button !== 0) return;
+  event.preventDefault();
+  const stage = $("stage").getBoundingClientRect();
+  // A selected layer wins inside its own box, so a large overlay on top does
+  // not make the layer picked in the Layers tab impossible to drag.
+  const selectedSlot = state.selected ? findSlot(state.selected) : null;
+  if (selectedSlot && selectedSlot !== findSlot(key)
+      && pointInRect(pointerInStage(event, stage), slotRect(selectedSlot, imageSizeMap()))) {
+    key = state.selected;
+  } else {
+    select(key);
+  }
+  const slot = findSlot(key);
+  if (!slot) return;
+  const startX = event.clientX;
+  const startY = event.clientY;
+  const [originX, originY] = slotPos(slot);
+  let moved = false;
+  const move = (moveEvent) => {
+    const dx = Math.round(((moveEvent.clientX - startX) / stage.width) * PANEL.w);
+    const dy = Math.round(((moveEvent.clientY - startY) / stage.height) * PANEL.h);
+    if (!dx && !dy && !moved) return;
+    moved = true;
+    setSlotPos(slot, originX + dx, originY + dy);
+    syncOverlay(key);
+    syncCoordinateInputs(slot);
+  };
+  const up = () => {
+    window.removeEventListener("pointermove", move);
+    window.removeEventListener("pointerup", up);
+    if (moved) touch();
+  };
+  window.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", up);
+}
+
+function moveWithKeys(event, key) {
+  const deltas = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  const delta = deltas[event.key];
+  if (!delta) return;
+  event.preventDefault();
+  const slot = findSlot(key);
+  if (!slot) return;
+  const step = event.shiftKey ? 10 : 1;
+  const [x, y] = slotPos(slot);
+  setSlotPos(slot, x + delta[0] * step, y + delta[1] * step);
+  syncOverlay(key);
+  syncCoordinateInputs(slot);
+  touch();
+}
+
+function syncCoordinateInputs(slot) {
+  const values = {
+    x: slot.x, y: slot.y,
+    "box.0": slot.box && slot.box[0], "box.1": slot.box && slot.box[1],
+  };
+  document.querySelectorAll("#props [data-path]").forEach((input) => {
+    if (input.dataset.path in values && values[input.dataset.path] !== undefined) {
+      input.value = values[input.dataset.path];
+    }
+  });
+}
+
+// ---- selected element properties -------------------------------------------
+
+function imageOptions(selected) {
+  return (state.doc.images || []).map((image) =>
+    `<option value="${esc(image.id)}"${image.id === selected ? " selected" : ""}>${esc(image.id)} · ${image.width}×${image.height}</option>`
+  ).join("");
+}
+
+function numberField(label, path, value) {
+  return `<label class="field"><span>${esc(label)}</span><input type="number" step="1" data-path="${esc(path)}" value="${Number(value) || 0}"></label>`;
+}
+
+function renderProps() {
+  const slot = state.selected ? findSlot(state.selected) : null;
+  const panel = $("props");
+  if (!slot) {
+    panel.innerHTML = '<h3>Selected element</h3><p class="hint">Click an element on the preview or in Layers.</p>';
+    return;
+  }
+  const group = groupOfSlot(slot);
+  const element = state.elements.find((item) => item.key === state.selected);
+  const form = slot.form;
+  const label = element ? element.label : `form ${form}`;
+  const parts = [];
+  parts.push(`<div class="props-head"><span class="name">${esc(label)}</span>
+    <span class="chip">group ${group ? group.id : "?"}</span><span class="chip">form ${form}</span>
+    <span class="spacer"></span>
+    <button class="btn small" data-act="duplicate">Duplicate</button>
+    <button class="btn small danger" data-act="delete">Delete</button></div>`);
+
+  parts.push('<div class="props-body">');
+
+  if (slot.x !== undefined) {
+    parts.push(`<div class="grid-2">${numberField("X", "x", slot.x)}${numberField("Y", "y", slot.y)}</div>`);
+  }
+  if (slot.box) {
+    const box = slot.box;
+    parts.push(`<div class="grid-4">${numberField("X", "box.0", box[0])}${numberField("Y", "box.1", box[1])}
+      ${numberField("W", "box.2", box[2])}${numberField("H", "box.3", box[3])}</div>`);
+  }
+  if (slot.pivot) {
+    parts.push(`<div class="grid-2">${numberField("Pivot X", "pivot.0", slot.pivot[0])}${numberField("Pivot Y", "pivot.1", slot.pivot[1])}</div>`);
+  }
+  if (slot.image !== undefined) {
+    parts.push(`<label class="field"><span>Image</span><select data-path="image">${imageOptions(slot.image)}</select></label>`);
+  }
+  for (const field of ["glyphs", "digits"]) {
+    if (!slot[field]) continue;
+    const rows = slot[field].map((id, index) => `<div class="glyph-row">
+      <span class="idx">${index}</span>
+      <select data-path="${field}.${index}">${imageOptions(id)}</select>
+      <button class="icon-btn" data-act="remove-${field}" data-index="${index}" title="Remove glyph">×</button></div>`);
+    parts.push(`<div><div class="row" style="margin-bottom:6px"><span class="field"><span>${field} (${slot[field].length})</span></span>
+      <span class="spacer" style="flex:1"></span>
+      <button class="btn small" data-act="add-${field}">Add glyph</button></div>
+      <div class="glyph-list">${rows.join("")}</div></div>`);
+  }
+  if (slot.color) {
+    const names = ["R", "G", "B", "A"];
+    parts.push(`<div class="grid-4">${slot.color.map((value, index) =>
+      numberField(names[index], `color.${index}`, value)).join("")}</div>`);
+  }
+  const numeric = ["field", "selector", "anchor", "f3", "f4", "f6", "f7", "f8", "sweep"];
+  const present = numeric.filter((key) => slot[key] !== undefined);
+  if (present.length) {
+    parts.push(`<div class="grid-2">${present.map((key) => numberField(key, key, slot[key])).join("")}</div>`);
+  }
+  if ([5, 6, 7].includes(form)) {
+    parts.push('<p class="hint">Hand/quad geometry is measured, but the firmware rotation mapping is not proven. The preview draws the image in place.</p>');
+  }
+  if (form === 10) {
+    parts.push('<p class="hint">Form 10 is form 0 plus two trailing parameters; both are preserved as measured.</p>');
+  }
+  if (slot.aux !== undefined) {
+    parts.push(`<label class="field"><span>Aux image</span><select data-path="aux">${imageOptions(slot.aux)}</select></label>`);
+  }
+  if (slot.aux2 !== undefined) {
+    parts.push(`<label class="field"><span>Aux 2 image</span><select data-path="aux2">${imageOptions(slot.aux2)}</select></label>`);
+  }
+  parts.push("</div>");
+  panel.innerHTML = `<h3>Selected element</h3>${parts.join("")}`;
+}
+
+// ---- meta ------------------------------------------------------------------
+
+function renderMeta() {
+  const doc = state.doc;
+  const description = doc.description || (doc.description = {});
+  const values = {
+    title: doc.title || "", theme: doc.theme || "",
+    author: description.author || "", designer: description.designer || "",
+    version: description.version || "", briefinfo: description.briefinfo || "",
+  };
+  for (const [key, value] of Object.entries(values)) {
+    const input = document.querySelector(`[data-meta="${key}"]`);
+    if (input && input !== document.activeElement) input.value = value;
+  }
+}
+
+// ---- layers ----------------------------------------------------------------
+
+function renderLayers() {
+  if (!state.doc) return;
+  const labels = {};
+  for (const element of state.elements) labels[element.key] = element.label;
+  const groups = state.doc.groups.map((group, gi) => {
+    const rows = (group.slots || []).map((slot, si) => {
+      const key = slot.key || `g${gi}s${si}`;
+      const rect = slotRect(slot, imageSizeMap()).map(Math.round).join(",");
+      const label = labels[key] || `form ${slot.form}`;
+      return `<button class="layer${state.selected === key ? " sel" : ""}" data-key="${esc(key)}">
+        <span class="label">${esc(label)}</span><span class="geom">${esc(rect)}</span></button>`;
+    });
+    const opaque = (group.widgets || []).length ? ` · ${group.widgets.length} opaque widgets` : "";
+    return `<div class="layer-group"><div class="layer-group-head">group ${group.id}
+      <span class="spacer"></span><span>${(group.slots || []).length} slots${opaque}</span></div>${rows.join("")}</div>`;
+  });
+  $("layers").innerHTML = groups.join("");
+}
+
+// ---- images ----------------------------------------------------------------
+
+function referenceCount(id) {
+  let count = 0;
+  for (const group of state.doc.groups) {
+    if (group.background === id) count += 1;
+    for (const slot of group.slots || []) {
+      if (slot.image === id) count += 1;
+      for (const key of ["glyphs", "digits"]) {
+        if (Array.isArray(slot[key])) count += slot[key].filter((ref) => ref === id).length;
+      }
+      if (slot.aux === id) count += 1;
+      if (slot.aux2 === id) count += 1;
+    }
+  }
+  return count;
+}
+
+function hasOpaqueGroups() {
+  return state.doc.groups.some((group) => (group.widgets || []).length || (group.extras || []).length);
+}
+
+function renderImagePanel() {
+  const images = state.doc.images || [];
+  $("image-count").textContent = `(${images.length})`;
+  $("image-grid").innerHTML = images.map((image) => {
+    const used = referenceCount(image.id);
+    return `<figure class="img-card">
+      <img src="data:image/png;base64,${image.png}" alt="Image ${esc(image.id)} (${image.width}×${image.height})" loading="lazy">
+      <figcaption class="meta"><span>${esc(image.id)}${used ? ` · ${used}×` : ""}</span><span>${image.width}×${image.height}</span></figcaption>
+      <div class="acts">
+        <button class="btn small" data-act="replace-image" data-id="${esc(image.id)}">Replace</button>
+        <button class="btn small danger" data-act="delete-image" data-id="${esc(image.id)}">Delete</button>
+      </div>
+    </figure>`;
+  }).join("");
+  const thumb = $("thumb");
+  thumb.src = state.doc.thumbnail ? "data:image/png;base64," + state.doc.thumbnail.png : "";
+  thumb.alt = state.doc.thumbnail ? "Current gallery thumbnail" : "No thumbnail";
+  refreshImagePickers();
+}
+
+function refreshImagePickers() {
+  const options = imageOptions("");
+  for (const id of ["add-image-src", "add-hand-src"]) {
+    const select = $(id);
+    const previous = select.value;
+    select.innerHTML = options;
+    if (previous && (state.doc.images || []).some((image) => image.id === previous)) select.value = previous;
+  }
+}
+
+function nextImageId() {
+  const used = new Set((state.doc.images || []).map((image) => image.id));
+  let n = 1;
+  while (used.has(`i${n}`)) n += 1;
+  return `i${n}`;
+}
+
+async function loadPng(file, mode, targetId) {
+  if (!file) return;
+  const dataUrl = await fileToDataUrl(file);
+  const size = await imageSize(dataUrl);
+  const png = dataUrl.split(",")[1];
+  if (mode === "replace") {
+    const image = state.doc.images.find((item) => item.id === targetId);
+    if (!image) throw new Error("image no longer exists");
+    Object.assign(image, { png, width: size.width, height: size.height, magic: "normal", minRun: 2 });
+    toast(`Replaced image ${targetId} with ${size.width}×${size.height}`);
+  } else if (mode === "thumbnail") {
+    if (size.width !== 126 || size.height !== 238) throw new Error("thumbnail must be 126×238");
+    state.doc.thumbnail = { png };
+    toast("Thumbnail replaced");
+  } else {
+    state.doc.images.push({
+      id: nextImageId(), width: size.width, height: size.height, png,
+      magic: "normal", minRun: 2, label: file.name,
+    });
+    toast(`Added ${file.name} (${size.width}×${size.height})`);
+  }
+  touch();
+}
+
+// ---- verification ----------------------------------------------------------
+
+function renderVerify() {
+  const view = state.view;
+  const rows = [];
+  if (!view.roundtrip) {
+    rows.push('<div class="verify-row"><span class="dot warn"></span><span class="what">Not verified yet</span><span class="how">press Verify now</span></div>');
+  } else {
+    const rt = view.roundtrip;
+    const imagesOk = rt.images.ok === rt.images.total;
+    rows.push(rowDot("Container re-serialize", rt.container, "header + index + blob → bytes"));
+    rows.push(rowDot("Protobuf scene re-emit", rt.protobuf, "parse → serialize, field order preserved"));
+    rows.push(rowDot("Image RLE re-encode", imagesOk, `${rt.images.ok}/${rt.images.total} entries`));
+    rows.push(rowDot("Images fully valid", imagesOk, rt.images.failures.length ? rt.images.failures.map((f) => `#${f.index}: ${f.reason}`).join("; ") : "every entry decodes and re-encodes"));
+  }
+  const bytes = view.inspect ? view.inspect.bytes : 0;
+  rows.push(`<div class="verify-row"><span class="dot ok"></span><span class="what">Exported size</span><span class="how">${bytes.toLocaleString()} bytes</span></div>`);
+  $("verify").innerHTML = rows.join("");
+  $("verify-note").textContent = view.roundtrip && view.roundtrip.ok
+    ? "The inner container, scene and every image round-trip byte-for-byte. ZIP-level identity depends on the original packer, so the payload is the contract."
+    : "Payload checks must pass before you put this on a watch. Export still works for format experiments.";
+}
+
+function rowDot(what, pass, how) {
+  return `<div class="verify-row"><span class="dot ${pass ? "ok" : "bad"}"></span><span class="what">${esc(what)}</span><span class="how">${esc(how)}</span></div>`;
+}
+
+function renderTree() {
+  if (!state.view || !state.view.scene) { $("tree").textContent = "Open or verify a face to see its scene graph."; return; }
   const lines = [];
   const walk = (list, level) => {
     for (const node of list) {
@@ -392,49 +924,107 @@ function renderTree(nodes, depth = 0) {
       }
     }
   };
-  walk(nodes, depth);
+  walk(state.view.scene, 0);
   $("tree").innerHTML = lines.join("\n");
 }
 
-function renderVerify(result) {
-  const rows = [
-    ["Container re-serialize", result.container, "header + index + blob → bytes"],
-    ["Protobuf scene re-emit", result.protobuf, "parse → serialize, field order preserved"],
-    ["Image RLE re-encode", result.images.ok === result.images.total, `${result.images.ok}/${result.images.total} entries`],
-    ["Whole-file ZIP", result.zip, result.zip ? "identical to the uploaded file" : "different packer/zlib family — payload is still exact"],
-  ];
-  $("verify").innerHTML = rows.map(([what, pass, how]) => `
-    <div class="verify-row">
-      <span class="dot ${pass ? "ok" : "warn"}"></span>
-      <span class="what">${esc(what)}</span>
-      <span class="how">${esc(how)}</span>
-    </div>`).join("");
-  const failures = result.images.failures.map((f) => `image ${f.index}: ${f.reason}`);
-  $("verify-note").textContent = failures.length ? failures.join("\n") : "Payload checks are the contract: the inner member and every image round-trip byte-for-byte. Whole-file identity additionally depends on the original ZIP packer and zlib build.";
+// ---- new / open / export ---------------------------------------------------
+
+function bytesFromBase64(text) {
+  return Uint8Array.from(atob(text), (char) => char.charCodeAt(0));
 }
 
-// Tabs
+function download(data, name, type) {
+  const blob = new Blob([bytesFromBase64(data)], { type });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = name;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+}
+
+function slug(text) {
+  return String(text || "face").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "face";
+}
+
+async function openFile(file) {
+  if (!file) return;
+  try {
+    status("decoding " + file.name + "…", true);
+    const base64 = await fileToBase64(file);
+    const view = await api("/api/open", { data: base64, name: file.name, time: state.time });
+    state.rev += 1;
+    state.original = { data: base64, name: file.name };
+    state.selected = null;
+    applyView(view);
+    status("");
+    toast(`Opened ${file.name}`);
+  } catch (err) {
+    status("");
+    toast(err.message, true);
+  }
+}
+
+async function newFace(title, theme) {
+  try {
+    status("building starter face…", true);
+    const view = await api("/api/new", {
+      title: title || "New face", theme: theme || "NEWFACE", time: state.time,
+    });
+    state.rev += 1;
+    state.original = null;
+    state.selected = null;
+    state.name = "new-face.hwt";
+    applyView(view);
+    status("");
+    toast("New face created — drag the elements and make it yours");
+  } catch (err) {
+    status("");
+    toast(err.message, true);
+  }
+}
+
+async function exportFace() {
+  try {
+    const view = await flush(true);
+    const name = slug(state.doc.title) + ".hwt";
+    download(view.data, name, "application/zip");
+    toast(`Exported ${name} (${bytesFromBase64(view.data).length.toLocaleString()} bytes)`);
+  } catch (err) {
+    toast(err.message, true);
+  }
+}
+
+// ---- events ----------------------------------------------------------------
+
+$("file").addEventListener("change", (event) => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  openFile(file);
+});
+
 document.querySelectorAll('[role="tab"]').forEach((tab) => {
   tab.addEventListener("click", () => {
-    document.querySelectorAll('[role="tab"]').forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
-    document.querySelectorAll('[role="tabpanel"]').forEach((p) => (p.hidden = p.id !== tab.getAttribute("aria-controls")));
+    document.querySelectorAll('[role="tab"]').forEach((item) => item.setAttribute("aria-selected", String(item === tab)));
+    document.querySelectorAll('[role="tabpanel"]').forEach((panel) => (panel.hidden = panel.id !== tab.getAttribute("aria-controls")));
+    if (!state.doc) return;
+    if (tab.id === "tab-layers") renderLayers();
+    if (tab.id === "tab-images") renderImagePanel();
+    if (tab.id === "tab-verify") { renderVerify(); renderTree(); }
   });
 });
 
-// Preview scale
-document.querySelectorAll("[data-scale]").forEach((button) => {
-  button.addEventListener("click", () => {
-    state.scale = Number(button.dataset.scale);
-    if (state.data) renderPreview();
-  });
-});
-
-// Files
-for (const id of ["file", "file2"]) $(id).addEventListener("change", (event) => loadFile(event.target.files[0]));
 const drop = document.querySelector("main");
-["dragenter", "dragover"].forEach((type) => drop.addEventListener(type, (event) => { event.preventDefault(); $("empty").classList.add("drop-hot"); }));
-["dragleave", "drop"].forEach((type) => drop.addEventListener(type, (event) => { event.preventDefault(); $("empty").classList.remove("drop-hot"); }));
-drop.addEventListener("drop", (event) => loadFile(event.dataTransfer.files[0]));
+["dragenter", "dragover"].forEach((type) => drop.addEventListener(type, (event) => {
+  event.preventDefault();
+  $("empty").classList.add("drop-hot");
+}));
+["dragleave", "drop"].forEach((type) => drop.addEventListener(type, (event) => {
+  event.preventDefault();
+  $("empty").classList.remove("drop-hot");
+}));
+drop.addEventListener("drop", (event) => openFile(event.dataTransfer.files[0]));
 
 // Samples
 async function loadSamples() {
@@ -442,15 +1032,23 @@ async function loadSamples() {
     const response = await fetch("/api/samples");
     const { samples } = await response.json();
     const select = $("samples");
-    select.innerHTML = '<option value="">—</option>' + samples.map((s) => `<option value="${esc(s)}">${esc(s.replace(/\.hwt$/, ""))}</option>`).join("");
+    select.innerHTML = '<option value="">—</option>' + samples.map((sample) =>
+      `<option value="${esc(sample)}">${esc(sample.replace(/\.hwt$/, ""))}</option>`).join("");
     select.addEventListener("change", async () => {
       if (!select.value) return;
-      const res = await fetch("/api/samples/" + encodeURIComponent(select.value));
-      if (!res.ok) return toast("Could not load sample", true);
-      const blob = await res.blob();
-      await analyze(await fileToBase64(blob), select.value);
+      status("loading sample…", true);
+      try {
+        const res = await fetch("/api/samples/" + encodeURIComponent(select.value));
+        if (!res.ok) throw new Error("could not load sample");
+        const blob = await res.blob();
+        await openFile(new File([blob], select.value, { type: "application/zip" }));
+      } catch (err) {
+        toast(err.message, true);
+      } finally {
+        status("");
+      }
     });
-    $("demo").addEventListener("click", async () => {
+    $("demo").addEventListener("click", () => {
       if (!samples.length) return toast("No sample faces bundled", true);
       select.value = samples[0];
       select.dispatchEvent(new Event("change"));
@@ -459,34 +1057,202 @@ async function loadSamples() {
 }
 loadSamples();
 
-// Build
-$("build").addEventListener("click", async () => {
-  if (!state.base64) return;
-  const note = $("build-note");
-  note.textContent = "Building …";
+$("new").addEventListener("click", () => newFace());
+$("new2").addEventListener("click", () => newFace());
+for (const id of ["export", "export2", "export3"]) $(id).addEventListener("click", exportFace);
+$("verify-now").addEventListener("click", () => flush(true).then(() => toast("Verified")).catch((err) => toast(err.message, true)));
+$("revert").addEventListener("click", async () => {
+  if (!state.original) return;
   try {
-    const payload = { data: state.base64 };
-    const bg = $("bg").files[0];
-    if (bg) payload.background = await fileToBase64(bg);
-    if ($("time-y").value !== "") payload.timeY = Number($("time-y").value);
-    if ($("title").value.trim()) payload.title = $("title").value.trim();
-    const response = await fetch("/api/build", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "build failed");
-    const bytes = Uint8Array.from(atob(data.data), (c) => c.charCodeAt(0));
-    const url = URL.createObjectURL(new Blob([bytes], { type: "application/zip" }));
-    const rebuiltName = (state.name || "face").replace(/\.hwt$/, "") + "-rebuilt.hwt";
-    $("download").onclick = () => { const a = document.createElement("a"); a.href = url; a.download = rebuiltName; a.click(); };
-    await analyze(data.data, rebuiltName);
-    $("download").disabled = false;
-    note.textContent = `Built ${bytes.length.toLocaleString()} bytes. Download it above, or keep editing.`;
-    toast("Rebuilt .hwt ready");
+    const view = await api("/api/open", { ...state.original, time: state.time });
+    state.rev += 1;
+    state.selected = null;
+    applyView(view);
+    toast("Reverted to the originally opened file");
+  } catch (err) { toast(err.message, true); }
+});
+
+$("save-json").addEventListener("click", () => {
+  const json = JSON.stringify(state.doc, null, 2);
+  const blob = new Blob([json], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = slug(state.doc.title) + ".json";
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 15000);
+});
+
+$("time").addEventListener("change", () => {
+  state.time = $("time").value.trim() || "10:08:36";
+  doSave(false).catch((err) => toast(err.message, true));
+});
+
+// meta inputs
+$("meta").addEventListener("input", (event) => {
+  const key = event.target.dataset.meta;
+  if (!key || !state.doc) return;
+  const value = event.target.value;
+  const description = state.doc.description || (state.doc.description = {});
+  if (key === "title" || key === "theme") state.doc[key] = value;
+  if (key === "title") description.title = value;
+  if (key === "theme") description.theme = value;
+  if (key !== "title" && key !== "theme") description[key] = value;
+  if (key === "title") $("face-name").textContent = value || state.name;
+  touch();
+});
+
+// selected element properties
+function onProp(event) {
+  const path = event.target.dataset.path;
+  if (!path) return;
+  const slot = findSlot(state.selected);
+  if (!slot) return;
+  const value = event.target.type === "number" ? Number(event.target.value) : event.target.value;
+  if (event.target.type === "number" && !Number.isFinite(value)) return;
+  setPath(slot, path, value);
+  const rectPaths = ["x", "y", "box.0", "box.1", "box.2", "box.3"];
+  if (rectPaths.includes(path)) syncOverlay(state.selected);
+  touch();
+}
+$("props").addEventListener("input", onProp);
+$("props").addEventListener("change", onProp);
+
+$("props").addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-act]");
+  if (!button) return;
+  const slot = findSlot(state.selected);
+  if (!slot) return;
+  const act = button.dataset.act;
+  const group = groupOfSlot(slot);
+  if (act === "delete") {
+    group.slots = group.slots.filter((item) => item !== slot);
+    state.selected = null;
+    rekey();
+    renderAll();
+    touch();
+    return;
+  }
+  if (act === "duplicate") {
+    const clone = JSON.parse(JSON.stringify(slot));
+    group.slots.push(clone);
+    rekey();
+    state.selected = group.slots[group.slots.length - 1].key;
+    renderAll();
+    touch();
+    return;
+  }
+  if (act === "add-glyphs" || act === "add-digits") {
+    const key = act === "add-glyphs" ? "glyphs" : "digits";
+    if (!slot[key].length && state.doc.images.length) slot[key].push(state.doc.images[0].id);
+    else if (state.doc.images.length) slot[key].push(slot[key][slot[key].length - 1]);
+    renderProps();
+    touch();
+    return;
+  }
+  if (act === "remove-glyphs" || act === "remove-digits") {
+    const key = act === "remove-glyphs" ? "glyphs" : "digits";
+    const index = Number(button.dataset.index);
+    if (slot[key].length > 1) slot[key].splice(index, 1);
+    renderProps();
+    touch();
+  }
+});
+
+$("layers").addEventListener("click", (event) => {
+  const layer = event.target.closest(".layer");
+  if (layer) select(layer.dataset.key);
+});
+
+// add elements
+function addSlot(slot, preferredGroup) {
+  const groups = state.doc.groups;
+  let group = groups.find((item) => item.id === preferredGroup) || groups.find((item) => item.id === 0) || groups[0];
+  if (!group) {
+    group = { id: 0, f2: 0, f3: 0, f4: "", slots: [], widgets: [], extras: [] };
+    groups.push(group);
+  }
+  group.slots = group.slots || [];
+  group.slots.push(slot);
+  rekey();
+  state.selected = group.slots[group.slots.length - 1].key;
+  renderAll();
+  touch();
+}
+
+$("add-image").addEventListener("click", () => {
+  const id = $("add-image-src").value || (state.doc.images[0] && state.doc.images[0].id);
+  if (!id) return toast("Add an image first", true);
+  addSlot({ form: 1, image: id, x: 0, y: 0 }, 0);
+});
+
+$("add-textbox").addEventListener("click", () => {
+  addSlot({ form: 0, box: [32, 160, 130, 30], color: [255, 255, 255, 255], field: 59, f4: 1, selector: 0 }, 0);
+});
+
+$("add-quad").addEventListener("click", () => {
+  const id = $("add-image-src").value || (state.doc.images[0] && state.doc.images[0].id);
+  if (!id) return toast("Add an image first", true);
+  const [w, h] = sizeOf(id);
+  addSlot({ form: 6, image: id, box: [0, 0, w, h], f3: 150 }, 0);
+});
+
+$("add-hand").addEventListener("click", () => {
+  const id = $("add-hand-src").value || (state.doc.images[0] && state.doc.images[0].id);
+  if (!id) return toast("Add an image first", true);
+  const [w, h] = sizeOf(id);
+  addSlot({ form: 5, image: id, box: [Math.round((PANEL.w - w) / 2), Math.round((PANEL.h - h) / 2), w, h],
+    pivot: [Math.round(w / 2), h], f4: 0, sweep: 360, f6: 150 }, 1);
+});
+
+// images
+$("add-png").addEventListener("click", () => { state.pendingPng = { mode: "add" }; $("png").click(); });
+$("thumb-upload").addEventListener("click", () => { state.pendingPng = { mode: "thumbnail" }; $("png").click(); });
+$("image-grid").addEventListener("click", async (event) => {
+  const button = event.target.closest("button[data-act]");
+  if (!button) return;
+  if (button.dataset.act === "replace-image") {
+    state.pendingPng = { mode: "replace", id: button.dataset.id };
+    $("png").click();
+    return;
+  }
+  if (button.dataset.act === "delete-image") {
+    const id = button.dataset.id;
+    if (hasOpaqueGroups()) return toast("This face has opaque widgets/descriptors; deleting images could break them. Replace instead.", true);
+    const used = referenceCount(id);
+    if (used) return toast(`Image ${id} is still used by ${used} element(s); remove those first.`, true);
+    state.doc.images = state.doc.images.filter((image) => image.id !== id);
+    renderAll();
+    touch();
+  }
+});
+$("png").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  const pending = state.pendingPng || { mode: "add" };
+  state.pendingPng = null;
+  try {
+    await loadPng(file, pending.mode, pending.id);
   } catch (err) {
-    note.textContent = err.message;
     toast(err.message, true);
   }
 });
-$("download").disabled = true;
+$("thumb-from-preview").addEventListener("click", () => {
+  if (!state.view || !state.view.preview) return;
+  const image = new Image();
+  image.onload = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 126;
+    canvas.height = 238;
+    const context = canvas.getContext("2d");
+    context.imageSmoothingEnabled = false;
+    context.drawImage(image, 0, 0, 126, 238);
+    state.doc.thumbnail = { png: canvas.toDataURL("image/png").split(",")[1] };
+    renderImagePanel();
+    touch();
+  };
+  image.src = "data:image/png;base64," + state.view.preview;
+});
 </script>
 </body>
 </html>

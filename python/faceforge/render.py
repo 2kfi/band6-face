@@ -189,12 +189,10 @@ def render(container, time=None, scale=1, annotate=True):
         if group_id == 0:
             continue
         if group_id == 3:
-            if not annotate:
-                continue
             for widget_node in get_all(group["body"], 8):
                 widget = _message(widget_node)
                 box = _rect(get_field(widget, 5))
-                if box:
+                if box and annotate:
                     canvas.outline(box["x"], box["y"], box["w"], box["h"], FRAME)
                 for child_node in get_all(widget, 6):
                     _draw_slot(canvas, _message(child_node), resolve, time, annotate)
@@ -232,14 +230,52 @@ def _draw_slot(canvas, slot, resolve, time, annotate):
         else:
             canvas.paste(resolve(table[value]), at["x"], at["y"])
     elif form == 0:
-        if not annotate:
+        payload = _message(get_field(slot, 3))
+        box = _rect(get_field(payload, 1))
+        colour = _rect(get_field(payload, 2))
+        if box and colour:
+            for y in range(box["y"], box["y"] + box["h"]):
+                for x in range(box["x"], box["x"] + box["w"]):
+                    canvas.blend_pixel(x, y, colour["x"], colour["y"],
+                                       colour["w"], colour["h"])
+            if annotate:
+                canvas.outline(box["x"], box["y"], box["w"], box["h"], PLACEHOLDER)
+    elif form == 10:
+        payload = _message(get_field(slot, 11))
+        box = _rect(get_field(payload, 1))
+        colour = _rect(get_field(payload, 2))
+        if box and colour:
+            for y in range(box["y"], box["y"] + box["h"]):
+                for x in range(box["x"], box["x"] + box["w"]):
+                    canvas.blend_pixel(x, y, colour["x"], colour["y"],
+                                       colour["w"], colour["h"])
+            if annotate:
+                canvas.outline(box["x"], box["y"], box["w"], box["h"], PLACEHOLDER)
+    elif form in (5, 6, 7):
+        payload = _message(get_field(slot, {5: 8, 6: 9, 7: 10}[form]))
+        image_id_value = _as_string(get_field(payload, 1))
+        box = _rect(get_field(payload, 2))
+        if not image_id_value or not box:
             return
-        box = _rect(get_field(_message(get_field(slot, 3)), 1))
-        if box:
-            canvas.outline(box["x"], box["y"], box["w"], box["h"], PLACEHOLDER)
+        # Editor preview only: the firmware rotates hands by a mapping the
+        # bytes do not prove, so draw the asset in place and mark its box.
+        image = resolve(image_id_value)
+        for y in range(box["h"]):
+            for x in range(box["w"]):
+                sx, sy = box["x"] + x, box["y"] + y
+                if sx < 0 or sy < 0 or sx >= canvas.width or sy >= canvas.height:
+                    continue
+                if x < image["width"] and y < image["height"]:
+                    o = (y * image["width"] + x) * 4
+                    canvas.blend_pixel(sx, sy, image["pixels"][o], image["pixels"][o + 1],
+                                       image["pixels"][o + 2], image["pixels"][o + 3])
+        if annotate:
+            canvas.outline(box["x"], box["y"], box["w"], box["h"], FRAME)
+            if form in (5, 7):
+                pivot = _point(get_field(payload, 3))
+                if pivot:
+                    canvas.outline(pivot["x"] - 2, pivot["y"] - 2, 5, 5, PLACEHOLDER)
     elif form == 3:
-        if not annotate:
-            return
         number = _message(get_field(slot, 6))
         at = _point(get_field(number, 3))
         if not at:

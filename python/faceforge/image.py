@@ -26,6 +26,14 @@ class ImageError(Exception):
     pass
 
 
+def header(data):
+    """Dimensions and magic without decoding pixels."""
+    if len(data) < 8:
+        raise ImageError(f"image entry truncated: {len(data)} bytes")
+    magic, width, height = struct.unpack_from("<IHH", data, 0)
+    return {"magic": magic, "width": width, "height": height}
+
+
 def decode(data):
     if len(data) < 8:
         raise ImageError(f"image entry truncated: {len(data)} bytes")
