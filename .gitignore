@@ -8,3 +8,7 @@
 
 # Has its own git repository (the Python watchface-maker port).
 /workdir/
+
+# Playwright output from python/test/e2e_web.py; regenerated, not source.
+/python/screenshots/
+__pycache__/
