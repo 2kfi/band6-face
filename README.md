@@ -26,7 +26,7 @@ RLE image blob). The image codec and container are **proved byte-exact**; sidelo
 
 The earlier Python rewrite (`workdir/`, package `band6-face`, `hwt/` + `maker/` + web UI, separate git repo) was **removed**, and its source is not recoverable. Its reverse-engineering record was preserved under `docs/`, and its 4 reference samples under `app/test/fixtures/`.
 
-`python/` is a new port of the current `app/`, restricted to what the format record actually proves: the same wire-level CLI, web workbench and byte-identity gates, standard library only. It does not restore the old maker's TOML/font/photo pipeline.
+`python/` is a new port of the current `app/`, restricted to what the format record actually proves: the same wire-level CLI, web workbench and byte-identity gates, standard library only. Its `author` command now rebuilds a face from nothing — a JSON spec plus PNGs, no source `.hwt` — and `examples/make_clock.py` generates a complete working face from code.
 
 ## Reverse engineering
 

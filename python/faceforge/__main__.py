@@ -5,6 +5,7 @@ import json
 import os
 import sys
 
+from . import author
 from . import face
 from . import scene
 from . import png
@@ -93,6 +94,10 @@ def main(argv=None):
     cmd.add_argument("--background")
     cmd.add_argument("--time-y", type=int)
     cmd.add_argument("--title")
+
+    cmd = sub.add_parser("author", help="build a .hwt from a JSON spec and PNG assets, no base face")
+    cmd.add_argument("spec")
+    cmd.add_argument("-o", "--out", required=True)
 
     cmd = sub.add_parser("serve", help="web workbench")
     cmd.add_argument("--host", default="127.0.0.1")
@@ -194,6 +199,14 @@ def main(argv=None):
             with open(args.out, "wb") as handle:
                 handle.write(face.build(_read(args.file), **options))
             print(f"wrote {args.out}")
+        elif args.command == "author":
+            with open(args.spec, "r", encoding="utf-8") as handle:
+                spec = json.load(handle)
+            base_dir = os.path.dirname(os.path.abspath(args.spec))
+            data = author.build(spec, base_dir=base_dir)
+            with open(args.out, "wb") as handle:
+                handle.write(data)
+            print(f"wrote {args.out} ({len(data)} bytes)")
         elif args.command == "serve":
             start_server(host=args.host, port=args.port)
         return 0

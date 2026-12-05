@@ -11,4 +11,6 @@
 
 # Playwright output from python/test/e2e_web.py; regenerated, not source.
 /python/screenshots/
+# Generated assets from python/examples/make_clock.py default output dir.
+/python/examples/clock/
 __pycache__/
