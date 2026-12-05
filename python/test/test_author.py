@@ -100,9 +100,15 @@ class AuthorTests(unittest.TestCase):
                 {"form": 0, "field": 134, "selector": 0, "box": [0, 0, 50, 20],
                  "color": [1, 2, 3, 4]},
                 {"form": 3, "digits": [1], "x": 0, "y": 40, "selector": 2},
+                {"form": 10, "field": 134, "selector": 5, "box": [0, 0, 50, 20],
+                 "color": [255, 255, 255, 255], "f4": 1, "f6": 9, "f7": 255},
             ]},
-            {"id": 9, "slots": [{"form": 5, "image": 2, "box": [0, 0, 20, 100],
-                                 "pivot": [10, 80], "sweep": 360}]},
+            {"id": 9, "slots": [
+                {"form": 5, "image": 2, "box": [0, 0, 20, 100],
+                 "pivot": [10, 80], "sweep": 360},
+                {"form": 7, "image": 2, "box": [0, 0, 20, 100], "pivot": [10, 80],
+                 "f4": 24, "f5": 4, "f6": 0, "f8": 161},
+            ]},
         ])
         data = author.build(built)
         self.assertTrue(face.roundtrip(data)["ok"])
@@ -119,8 +125,10 @@ class AuthorTests(unittest.TestCase):
         self.assertEqual([n.field for n in colour], [1, 2, 3, 4])
         self.assertEqual(num(colour[0].value), 1)
         self.assertEqual(num(colour[3].value), 4)
-        self.assertIsNotNone(get_field(forms[3], 6))   # number payload
-        self.assertIsNotNone(get_field(forms[5], 8))   # hand payload
+        self.assertIsNotNone(get_field(forms[3], 6))    # number payload
+        self.assertIsNotNone(get_field(forms[5], 8))    # hand payload
+        self.assertIsNotNone(get_field(forms[7], 10))   # wide hand payload
+        self.assertIsNotNone(get_field(forms[10], 11))  # wide textbox payload
 
     def test_widget_container_emits_and_parses(self):
         built = spec(groups=[

@@ -38,8 +38,9 @@ python3 examples/make_clock.py /tmp/clock     # writes PNGs, spec.json, generate
 python3 -m faceforge roundtrip /tmp/clock/generated.hwt
 ```
 
-The example supports slot forms 0/1/2/3/5/6 (textbox, image, glyphs, number, hand, quad) and
-`f8` widget containers. Forms 7 and 10 are rejected rather than emitted untested.
+The emitter supports slot forms 0/1/2/3/5/6/7/10 (textbox, image, glyphs, number, hand, quad,
+wide hand, wide textbox) and `f8` widget containers. Forms 7 and 10 expose their measured unnamed
+trailing params (`f4`..`f8`) so a caller can copy a proven set.
 
 ## Test
 

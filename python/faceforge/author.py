@@ -19,9 +19,10 @@ The spec is plain JSON-compatible data (see ``python/examples/clock.json``):
 Image references are scene-graph ids (``"002"`` is the first addressable image).
 Integers in an image reference are 0-based indices into ``images``.
 
-Only the structures proven in ``docs/SCENEGRAPH.md`` are emitted: slot forms
-0/1/2/3/5/6 and ``f8`` widget containers. Everything is generated in ascending
-field order, the order every face in the 25-face corpus uses.
+Only structures measured in the 25-face corpus are emitted: slot forms
+0/1/2/3/5/6/7/10 and ``f8`` widget containers. Form 7's ``f4``..``f8`` and form
+10's ``f4``/``f6``/``f7`` are unnamed trailing params copied from the spec.
+Everything is generated in ascending field order, the order every face uses.
 """
 
 import json
@@ -161,6 +162,38 @@ def _slot_body(spec, ids, index=None):
         ]
         return head + [_msg(9, payload)]
 
+    if form == 7:
+        # Wide hand: same head as form 5 plus two unnamed trailing params.
+        payload = [
+            _s(1, _image_ref(_get(spec, "image"), ids)),
+            _msg(2, _rect(*_get(spec, "box"))),
+            _msg(3, _point(*_get(spec, "pivot"))),
+            _v(4, int(spec.get("f4", 0))),
+            _v(5, int(spec.get("f5", 0))),
+            _v(6, int(spec.get("f6", 0))),
+            _v(7, int(spec.get("sweep", 360))),
+            _v(8, int(spec.get("f8", 0))),
+        ]
+        return head + [_msg(10, payload)]
+
+    if form == 10:
+        # Wide textbox: form 0's payload plus two trailing params.
+        box = _get(spec, "box")
+        colour = spec.get("color", [255, 255, 255, 255])
+        if len(box) != 4 or len(colour) != 4:
+            raise AuthorError("form 10 needs box and color of length 4")
+        payload = [
+            _msg(1, _rect(*box)),
+            _msg(2, [_v(1, colour[0]), _v(2, colour[1]),
+                     _v(3, colour[2]), _v(4, colour[3])]),
+            _v(3, int(_get(spec, "field"))),
+            _v(4, int(spec.get("f4", 0))),
+            _v(5, int(_get(spec, "selector"))),
+            _v(6, int(spec.get("f6", 0))),
+            _v(7, int(spec.get("f7", 0))),
+        ]
+        return head + [_msg(11, payload)]
+
     raise AuthorError(f"unsupported slot form {form}")
 
 
@@ -250,10 +283,10 @@ def _check_extent(spec, images_by_id, ids):
                 x, y = int(slot["x"]), int(slot["y"])
                 if x < 0 or y < 0 or x + w > panel_w or y + h > panel_h:
                     raise AuthorError(f"glyph slot {slot['field']} at ({x},{y}) leaves the panel")
-            elif form == 0:
+            elif form in (0, 7, 10):
                 x, y, w, h = (int(v) for v in slot["box"])
                 if x < 0 or y < 0 or x + w > panel_w or y + h > panel_h:
-                    raise AuthorError(f"text box at ({x},{y},{w},{h}) leaves the panel")
+                    raise AuthorError(f"box at ({x},{y},{w},{h}) leaves the panel")
 
 
 # ---- archive ---------------------------------------------------------------
