@@ -92,6 +92,36 @@ class AuthorTests(unittest.TestCase):
                 {"form": 1, "image": 99, "x": 0, "y": 0},
             ]}]))
 
+    def test_every_supported_form_builds_and_colours_are_rgba(self):
+        built = spec(images=[solid(4, 2), solid(2, 2), solid(10, 40)], groups=[
+            {"id": 0, "slots": [{"form": 1, "image": 0, "x": 0, "y": 0}]},
+            {"id": 1, "slots": [{"form": 2, "field": 59, "glyphs": [1, 1, 1], "x": 0, "y": 0}]},
+            {"id": 2, "slots": [
+                {"form": 0, "field": 134, "selector": 0, "box": [0, 0, 50, 20],
+                 "color": [1, 2, 3, 4]},
+                {"form": 3, "digits": [1], "x": 0, "y": 40, "selector": 2},
+            ]},
+            {"id": 9, "slots": [{"form": 5, "image": 2, "box": [0, 0, 20, 100],
+                                 "pivot": [10, 80], "sweep": 360}]},
+        ])
+        data = author.build(built)
+        self.assertTrue(face.roundtrip(data)["ok"])
+
+        container = face.open_face(data)["container"]
+        groups = get_all(parse(container["sceneRaw"]), 1)
+        forms = {}
+        for group in groups:
+            for slot in get_all(parse(group.value), 5):
+                body = parse(slot.value)
+                forms[num(get_field(body, 2).value)] = body
+        payload = parse(get_field(forms[0], 3).value)   # form-0 payload
+        colour = parse(get_field(payload, 2).value)     # f2 = colour
+        self.assertEqual([n.field for n in colour], [1, 2, 3, 4])
+        self.assertEqual(num(colour[0].value), 1)
+        self.assertEqual(num(colour[3].value), 4)
+        self.assertIsNotNone(get_field(forms[3], 6))   # number payload
+        self.assertIsNotNone(get_field(forms[5], 8))   # hand payload
+
     def test_widget_container_emits_and_parses(self):
         built = spec(groups=[
             {"id": 3, "widgets": [{

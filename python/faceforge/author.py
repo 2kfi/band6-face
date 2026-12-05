@@ -134,7 +134,8 @@ def _slot_body(spec, ids, index=None):
             raise AuthorError("form 0 color must be [r, g, b, a]")
         payload = [
             _msg(1, _rect(*box)),
-            _msg(2, [_v(1, c) for c in colour]),
+            _msg(2, [_v(1, colour[0]), _v(2, colour[1]),
+                     _v(3, colour[2]), _v(4, colour[3])]),
             _v(3, int(_get(spec, "field"))),
             _v(4, int(spec.get("f4", 1))),
             _v(5, int(_get(spec, "selector"))),
