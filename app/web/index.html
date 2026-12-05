@@ -76,8 +76,9 @@
   .chip.bad { color: var(--bad); border-color: #4a2020; }
   .chip.warn { color: var(--warn); border-color: #4a3d1c; }
 
-  .layout { display: grid; grid-template-columns: minmax(240px, 300px) 1fr; gap: 22px; align-items: start; }
-  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  .layout { display: grid; grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 22px; align-items: start; }
+  .layout > * { min-width: 0; }
+  @media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
 
   .device {
     background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 18px;
@@ -291,6 +292,7 @@ async function analyze(base64, name) {
   state.name = name;
   state.data = data;
   state.scale = 1;
+  $("download").disabled = true;
   render();
 }
 
@@ -473,12 +475,11 @@ $("build").addEventListener("click", async () => {
     if (!response.ok) throw new Error(data.error || "build failed");
     const bytes = Uint8Array.from(atob(data.data), (c) => c.charCodeAt(0));
     const url = URL.createObjectURL(new Blob([bytes], { type: "application/zip" }));
-    $("download").onclick = () => { const a = document.createElement("a"); a.href = url; a.download = (state.name || "face").replace(/\.hwt$/, "") + "-rebuilt.hwt"; a.click(); };
+    const rebuiltName = (state.name || "face").replace(/\.hwt$/, "") + "-rebuilt.hwt";
+    $("download").onclick = () => { const a = document.createElement("a"); a.href = url; a.download = rebuiltName; a.click(); };
+    await analyze(data.data, rebuiltName);
     $("download").disabled = false;
-    state.base64 = data.data;
-    state.data = { ...state.data, inspect: data.inspect };
     note.textContent = `Built ${bytes.length.toLocaleString()} bytes. Download it above, or keep editing.`;
-    render();
     toast("Rebuilt .hwt ready");
   } catch (err) {
     note.textContent = err.message;
